@@ -12,6 +12,13 @@ would leave such an alarm switched on. Its guess of the pressure is good enough 
 time it is within 0.010 bar, and 95 % of the time within 0.027 bar. The linear model is nearly as good in the usual case
 (0.011 bar) and worse in the bad ones (0.038 bar). Results: `ml/results/plant.json`.
 
+**How sure is sure enough?** In a fast change the plant model is about twice as far off as it says, and for some seconds
+it can support a frozen screen. Our first rule was hasty and blamed the camera. We tested 15 settings with 748 simulated
+alarms on a normal recording that tests nothing else (`tune_judge`). The hasty rule named the wrong side at some time in
+74 of them. The rule in use waits for clearer votes and never trusts the model to better than 0.03 bar: 16 of 748, and
+the right name comes 7 to 11 seconds after the alarm. The alarm itself does not wait. Two ideas made it worse and are not
+in the code: comparing the model with everything that a side showed in the last seconds, and with the average of them.
+
 **A trap we found.** In the HAI recording two other values follow the pressure: a copy inside the controller (`DM-PIT01`) and
 the pressure of the simulated turbine (`P4_ST_PT01`). During an attack both tell the same lie. A copy is not a second
 witness, so the model never sees sensors of the same family as the value it checks.

@@ -1,0 +1,37 @@
+# Started by hand. Installs the camera, plays every lie and every trick on the running system, and keeps the times.
+name: Measure the system
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: Every lie and every trick
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: make up
+      - run: make install-camera
+      - run: cat deploy/site.json
+      - run: make up
+      - run: python3 scripts/e2e.py --all
+      - run: docker stats --no-stream
+        if: always()
+      - run: docker compose logs --tail 200
+        if: failure()
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: measured
+          path: |
+            deploy/site.json
+            ml/results/e2e.json

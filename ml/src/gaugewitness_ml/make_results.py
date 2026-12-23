@@ -1,0 +1,137 @@
+"""Puts the measured numbers into the README and the website, so that nobody types them by hand."""
+
+import json
+import re
+import statistics
+from collections.abc import Iterable
+from typing import Any
+
+from gaugewitness_ml import paths
+
+README = paths.CODE / "README.md"
+WEBSITE = paths.CODE / "web" / "src" / "landing" / "measured.json"
+BLOCK = re.compile(r"(<!-- measured:begin -->\n).*?(<!-- measured:end -->)", re.DOTALL)
+ATTACKS = {
+    "freeze during a real attack": "Real attack, screen frozen",
+    "replay during a real attack": "Real attack, screen shows old values",
+    "shift by -0.3 bar": "Screen shows 0.3 bar too little",
+    "shift by 0.15 bar": "Screen shows 0.15 bar too much",
+    "drift of 0.05 bar a minute": "Screen drifts away by 0.05 bar a minute",
+    "scale to 80 %": "Screen shows 80 % of the pressure",
+}
+READERS = {
+    "vit-tiny": "Vision transformer, small (used)",
+    "dinov2-small": "DINOv2, vision transformer",
+    "resnet18": "ResNet-18, no transformer",
+    "vit-tiny-drawings-only": "The used one, taught with drawings only",
+}
+Rows = list[dict[str, Any]]
+
+
+def read(name: str) -> dict[str, Any]:
+    result: dict[str, Any] = json.loads((paths.RESULTS / f"{name}.json").read_text())
+    return result
+
+
+def middle(values: Iterable[int | None]) -> float | None:
+    known = [v for v in values if v is not None]
+    return float(statistics.median(known)) if known else None
+
+
+def attack_facts(data: dict[str, Any]) -> dict[str, Any]:
+    rows: Rows = data["runs"]
+    found = [r for r in rows if r["after"] is not None]
+    alone = {r["run"]: r["after_plant_only"] is not None for r in rows}
+    kinds = []
+    for name, title in ATTACKS.items():
+        some = [r for r in rows if r["name"] == name]
+        kinds.append(
+            {
+                "title": title,
+                "seconds": sorted(r["after"] for r in some if r["after"] is not None),
+                "missed": sum(r["after"] is None for r in some),
+                "middle": middle(r["after"] for r in some),
+            }
+        )
+    return {
+        "runs": len(rows),
+        "different": len(alone),
+        "cameras": len(data["normal"]),
+        "found": len(found),
+        "middle": middle(r["after"] for r in rows),
+        "screen_named": sum(r["named"] == "screen_false" for r in found),
+        "camera_named": sum(r["named"] == "camera_wrong" for r in found),
+        "without_camera": sum(alone.values()),
+        "hours": sum(p["hours"] for p in data["normal"]),
+        "false_alarms": sum(p["false_alarms"] for p in data["normal"]),
+        "kinds": kinds,
+        "places": [
+            {
+                "title": p["place"],
+                "read": p["read_share"],
+                "error": p["p95_error_bar"],
+                "found": sum(r["after"] is not None for r in rows if r["place"] == p["place"]),
+                "runs": sum(r["place"] == p["place"] for r in rows),
+            }
+            for p in data["normal"]
+        ],
+    }
+
+
+def reader_facts(data: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "photos": data["models"]["vit-tiny"]["real"]["pictures"],
+        "drawn": data["models"]["vit-tiny"]["drawn"]["pictures"],
+        "person": data["marked_by_a_person"]["real"]["median"],
+        "readers": [
+            {
+                "title": title,
+                "drawn": m["drawn"]["median"],
+                "marked": m["real_marked_scale"]["median"],
+                "marked_within_5": m["real_marked_scale"]["within_5"],
+                "alone": m["real"]["median"],
+                "alone_within_5": m["real"]["within_5"],
+            }
+            for name, title in READERS.items()
+            if (m := data["models"].get(name))
+        ],
+    }
+
+
+def percent(value: float, digits: int = 1) -> str:
+    return f"{100 * value:.{digits}f} %"
+
+
+def table(attacks: dict[str, Any], reader: dict[str, Any], advice: dict[str, Any]) -> str:
+    used, search = reader["readers"][0], advice["final"]["words and meaning"]
+    lines = [
+        "| | |",
+        "|---|---|",
+        f"| False screens found | **{attacks['found']} of {attacks['runs']}** "
+        f"({attacks['different']} attacks, each seen by {attacks['cameras']} cameras from clean to dirty) |",
+        f"| Time from the start of the lie to the alarm | **{attacks['middle']:g} seconds**, median |",
+        f"| The screen named as the liar | {attacks['screen_named']} of {attacks['found']}; "
+        f"the camera wrongly blamed {attacks['camera_named']} times |",
+        f"| False alarms | {attacks['false_alarms']} in {attacks['hours']:g} hours of normal running |",
+        f"| The same attacks without the camera | {attacks['without_camera']} of {attacks['different']} found |",
+        f"| Reading error on {reader['photos']} photographs of real gauges | {percent(used['marked'])} of the scale, "
+        f"median, if a person marked the scale once; {percent(used['alone'])} if nobody did |",
+        f"| Right advice among the first five | {percent(search['found_in_5'], 0)} of {search['questions']} "
+        "questions that were kept for the last test |",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    attacks, reader = attack_facts(read("attacks")), reader_facts(read("reader"))
+    WEBSITE.write_text(json.dumps({"attacks": attacks, "reader": reader}, indent=1, ensure_ascii=False) + "\n")
+    text, many = BLOCK.subn(
+        lambda found: found[1] + table(attacks, reader, read("advice")) + found[2], README.read_text()
+    )
+    if many != 1:
+        raise ValueError("the README has lost its place for the measured numbers")
+    README.write_text(text)
+
+
+if __name__ == "__main__":
+    main()

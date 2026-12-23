@@ -1,0 +1,333 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\pgfplotsset{compat=1.17}
+\input{numbers}
+
+\definecolor{bottle}{HTML}{12372A}
+\definecolor{foam}{HTML}{DFEAE1}
+\definecolor{signal}{HTML}{B3201A}
+\definecolor{screen}{HTML}{2457A6}
+\definecolor{gauge}{HTML}{B4530A}
+\definecolor{fits}{HTML}{3E8E5F}
+
+\hypersetup{
+  pdftitle={GaugeWitness: Checking Control-Screen Values Against the Physical Gauge},
+  pdfauthor={Giddaluru Damodhar}
+}
+
+\begin{document}
+
+\title{GaugeWitness: Checking Control-Screen Values\\Against the Physical Gauge}
+
+\author{\IEEEauthorblockN{Giddaluru Damodhar}
+\IEEEauthorblockA{Final-year B.Tech student, Computer Science and Engineering\\
+India\\
+\url{https://github.com/damodharg6/gaugewitness}}}
+
+\maketitle
+
+\begin{abstract}
+An attacker inside an industrial control network can change the number that operators see. Detectors that use only the
+data of that network then judge a lie with other values that may be lies too. Many plants still have mechanical gauges
+next to their sensors. This paper describes GaugeWitness, which points a camera at such a gauge and compares its needle
+with the control screen. A vision transformer marks seven points on the dial, and plain geometry turns them into a
+reading with its uncertainty. A sequential test compares this reading with the reported value. When the two disagree, a
+transformer trained on normal running of the other sensors decides which of the two is more plausible. We replay
+recordings of a real boiler and turbine test plant with real attacks, draw the gauge that a camera would have seen, and
+change the reported value. In \AttackRuns{} runs with six camera positions, \AttackFound{} were found, with a median
+delay of \AttackDelay{} seconds, and \FalseAlarms{} false alarms occurred in \NormalHours{} hours of normal running.
+The same transformer without the camera found \PlantOnlyFound{}. On \RealPhotos{} photographs of real gauges, the
+median reading error is \RealMarkedMedian{} of the scale when the scale has been marked once, and \RealMedian{} when it
+has not. The combination of camera and plant has been tested only in simulation. Code, trained networks and measurement
+scripts are public.
+\end{abstract}
+
+\begin{IEEEkeywords}
+industrial control systems, manipulation of view, analog gauge reading, vision transformer, anomaly detection
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Operators of water works, boilers and refineries act on numbers that a controller sends to a screen. In 2026, a joint
+advisory of the FBI, CISA and other agencies reported attackers who changed project files of programmable controllers
+and manipulated the data shown on operator screens~\cite{cisa2026}. MITRE lists this as \emph{Manipulation of
+View}~\cite{attackics}. The idea is old: Stuxnet played recorded values back to the operators while it damaged the
+machines~\cite{langner2011}.
+
+Finding such a lie from inside the network is hard, because the evidence comes from the same place as the lie. The
+recordings used in this paper contain a clear case. In attack AP02 of the HAI data set~\cite{hai2020}, the reported
+pressure stays near 0.97\,bar for about two and a half minutes and then jumps to 1.41\,bar when the hiding ends. The
+controller's own copy of the value and the value at the turbine show the same false calm. The true pressure of these
+minutes is recorded nowhere.
+
+A mechanical gauge on the same pipe would have shown it. Its needle is moved by the pressure and not by a message.
+GaugeWitness uses it as a witness that has no cable to the control network. Its contributions are:
+\begin{itemize}
+\item a gauge reader that marks points and leaves the reading to geometry, so that a person can check every reading on
+the picture, and that says when it cannot read;
+\item a decision rule with three views of one value (screen, needle and the rest of the plant) in which the least exact
+view can name a liar but cannot raise an alarm;
+\item an experiment in which the camera's errors come from the trained reader looking at drawn frames of a real
+pressure recording, with six camera positions;
+\item an open implementation with separated networks, read-only access to the plant and reports whose numbers cannot
+come from a language model.
+\end{itemize}
+
+We searched research papers and public code for a system that checks control-screen values against mechanical gauges by
+camera and did not find one. The closest work compares the camera view of a robot arm with its reported
+joints~\cite{vistrgp2025}.
+
+\section{Related Work}
+
+\emph{False sensor values.} One way to find replayed values is to add a small secret signal to the control input and
+look for it in the sensor output~\cite{mo2015}. This needs access to the controller. Other detectors learn what is
+normal from the sensor values themselves, for example on HAI~\cite{hai2020}. Both use data that passes through the
+attacked network.
+
+\emph{Reading gauges.} Howells \textit{et al.} read gauges on a phone with a network trained on synthetic
+pictures~\cite{howells2021}. Reitsma \textit{et al.} divide the task into finding the notches, the needle and the
+numbers on the scale, and report a relative error of about 2\,\% without prior knowledge of the
+gauge~\cite{reitsma2024}. These systems replace a missing cable: the result is not compared with a second source.
+GaugeWitness solves an easier reading task, because its camera is mounted once in front of one known gauge, and adds
+the comparison.
+
+\emph{Cameras as security sensors.} ViSTR-GP estimates the state of a robot from an overhead camera and compares it with
+the encoder values~\cite{vistrgp2025}. The setting is one moving arm. We look at slow process values, where a gauge
+already exists and a learned model of the other sensors can say which side is wrong.
+
+\section{Threat Model}
+
+The attacker controls the control network. They can change every value on its way to the screen, replay old values, and
+know how the plant behaves. They are not at the gauge and not in the network of the camera. An attacker who also changes
+the camera picture is considered in one direction: we test whether an old film of the gauge is blamed on the camera and
+not on the screen. A second, false gauge in front of the camera is not detected if it agrees with the false screen.
+
+\section{Method}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, box/.style={draw=bottle, fill=foam, minimum width=23mm, minimum height=8mm, align=center},
+  dark/.style={box, fill=bottle, text=white}, go/.style={-{Stealth}, draw=bottle, thick}, bad/.style={go, draw=signal, dashed}]
+\node[box] (pipe) at (0,0) {Pressure in the pipe};
+\node[box] (plc) at (-2.75,-1.4) {Controller};
+\node[box] (cam) at (0,-1.4) {Gauge and camera};
+\node[box] (oth) at (2.75,-1.4) {Other sensors};
+\node[dark] (scr) at (-2.75,-2.8) {Control screen};
+\node[box] (vit) at (0,-2.8) {Vision transformer\\and geometry};
+\node[box] (pla) at (2.75,-2.8) {Plant\\transformer};
+\node[dark, minimum width=78mm] (jud) at (0,-4.2) {Sequential test: is somebody wrong, and who?};
+\draw[go] (pipe.west) -| (plc.north);
+\draw[go] (pipe) -- (cam);
+\draw[go] (pipe.east) -| (oth.north);
+\draw[bad] (plc) -- (scr);
+\draw[go] (cam) -- (vit);
+\draw[go] (oth) -- (pla);
+\draw[bad] (scr) -- (scr|-jud.north);
+\draw[go] (vit) -- (jud);
+\draw[go] (pla) -- (pla|-jud.north);
+\end{tikzpicture}
+\caption{Three ways from the pressure to the decision. An attacker in the control network changes the dashed one. The
+other sensors use that network too, but many of them would have to be changed so that they still fit together.}
+\label{fig:ways}
+\end{figure}
+
+\subsection{Reading the needle}
+
+A picture of $224\times224$ pixels passes through a pretrained vision transformer~\cite{vit2021}. A small decoder
+turns its patches into seven heat maps of $56\times56$ cells: the pivot $\mathbf{p}$, the needle tip $\mathbf{t}$, and five
+places $\mathbf{s}_0,\dots,\mathbf{s}_4$ at 0, ¼, ½, ¾ and the end of the scale. Each point is the centre of mass of its
+map~\cite{integral2018}, and the network also gives one standard deviation per point. Let $\alpha_i$ be the angle from
+$\mathbf{s}_0$ to $\mathbf{s}_i$ around the pivot, and $\theta$ the angle to the tip. With $k$ such that
+$\alpha_k\le\theta<\alpha_{k+1}$, the reading as a share of the scale is
+\begin{equation}
+r=\tfrac14\left(k+\frac{\theta-\alpha_k}{\alpha_{k+1}-\alpha_k}\right).
+\end{equation}
+The five places follow the perspective: a dial seen from the side has unequal steps, and $r$ is found between the two
+nearest ones. The uncertainty $\sigma_r$ results from moving each point by its standard deviation. A second head guesses
+the reading from the whole picture. If $\sigma_r$ is large, or if both answers differ clearly, the picture counts as not
+readable.
+
+\subsection{Installation}
+
+The camera is mounted once, and afterwards only the needle moves. During the installation, the median of the pivot and of
+the scale points over several pictures is stored. From then on only the tip is taken from the network. The stored points
+have a second use: if the points in a picture lie more than 5\,\% of its width away from them, somebody has moved
+the camera or the gauge, and the reading is refused. The installation also compares the needle with the screen while
+the plant is known to be healthy. This gives a constant offset $b$ and the usual difference $\sigma_g$. Both stay fixed,
+since a value that adapts by itself could be led away slowly.
+
+\subsection{The plant model}
+
+Each of the \PlantSensors{} changing sensors is one token that holds its last minute, as in inverted
+transformers~\cite{itransformer}. During training, random sensors are hidden, and the network predicts their
+present value and its spread with a Laplace likelihood. Sensors that carry the same measurement, or the command and the
+position of one valve, are always hidden together. A copy of a lie is not a second witness: in AP02 the false pressure
+reached two further tags. The network has \PlantParameters{} parameters and is trained only on normal running.
+
+\subsection{The decision}
+
+At second $n$, let $x_n$ be the screen value and $y_n$ the reading in units of the gauge minus $b$. The camera may be up to
+three seconds late, so only the part of the difference that no recent screen value explains counts:
+\begin{equation}
+d_n=\min_{x\in[\min x_{n-3..n},\,\max x_{n-3..n}]}|y_n-x|.
+\end{equation}
+With $\sigma_n^2=\sigma_{y,n}^2+\sigma_g^2$, a one-sided cumulative sum~\cite{page1954}
+\begin{equation}
+S_n=\max\bigl(0,\;S_{n-1}+\min(d_n/\sigma_n-1,\,4)\bigr)
+\end{equation}
+raises the alarm at $S_n\ge12$. A single wrong reading adds at most 4 and cannot raise it. To name the liar, the expected
+value $e_n$ of the plant model votes with a memory of about 20 seconds:
+\begin{equation}
+B_n=0.95\,B_{n-1}+\operatorname{clip}\!\left(\frac{|e_n-x_n|-|e_n-y_n|}{\sigma_{e,n}},\,-1.5,\,1.5\right).
+\end{equation}
+$B_n\ge16$ blames the screen and $B_n\le-16$ the camera. In between, the alarm says that the two disagree and that somebody
+has to look. In a fast change, the plant model is further off than it states and can support a frozen screen for some
+seconds. Its stated $\sigma_{e,n}$ therefore counts as at least 0.03~bar. We chose this value and the limit of 16 on the
+fourth normal recording with \JudgeAlarms{} simulated alarms: the fewest wrong names among all settings that name the
+liar within 15 seconds of the alarm. Compared with $\sigma_{e,n}$ as stated and a limit of 4, they
+reduced the alarms that ever blamed the wrong side from \JudgeHasty{} to \JudgePatient. The plant model alone never raises
+an alarm. Thirty seconds without a reading, or with bit-for-bit equal pictures, are reported as a blind camera.
+
+\subsection{The report}
+
+At an alarm, \AdvicePassages{} passages from the advisory~\cite{cisa2026}, ATT\&CK for ICS~\cite{attackics} and NIST
+SP~800-82~\cite{nist80082} are searched, and a small local language model writes the next steps from the passages it is
+given~\cite{rag2020}. A program refuses the text if it contains a number that is not in the measured facts or the cited
+passage, a step without a source, a blamed attacker or a claim of certainty. After two refusals, fixed rules write the
+report. The verdict and all numbers come from the test above.
+
+\section{Experiments}
+
+\subsection{Data}
+
+\emph{Plant.} HAI~23.05~\cite{hai2020} holds recordings of a real test plant with a boiler, a turbine and a water part, once
+a second, with attacks on two test days. The network learns from three normal recordings; the fourth sets the limits.
+
+\emph{Gauges.} The reader learns from \DrawnTrain{} drawn dials with random scales, fonts, needles, light, glare, dirt
+and viewing angle, and from \PhotosTrain{} photographs~\cite{gaugephotos}. Another \RealPhotos{} photographs test it. No
+photographer appears in both parts. Of the test photographs, \RealMovedCount{} show a needle away from zero. We report them
+separately, because the answer ``zero'' alone is within 5\,\% on \ZeroWithinFive{} of all test photographs.
+
+\subsection{Attacks}
+
+The HAI recording has no video. We draw the gauge for each second of the recorded pressure and let the trained reader
+read the frames, so its errors are its own and not an assumed noise. Six camera positions range from a clean front view
+to a dark and dirty glass seen from the side. Two groups of attacks are used:
+
+\emph{Hidden.} Seven real attacks of HAI in which the pressure moved and was recorded truthfully. We add what the attackers of
+AP02 did: the screen freezes or repeats old values.
+
+\emph{Forged.} Normal minutes in which only the screen is changed: a shift by $-0.3$ or $0.15$\,bar, a drift of 0.05\,bar a
+minute, or a scale of 80\,\%.
+
+\section{Results}
+
+\subsection{Reading}
+
+\begin{table}[t]
+\caption{Error of the readers in \% of the scale. Real: \RealPhotos{} photographs. Moved: the \RealMovedCount{} of them with the needle
+away from zero. Marked: pivot and scale marked once by a person, tip found by the network.}
+\label{tab:reader}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Drawn} & \multicolumn{2}{c}{Real} & Moved & Marked\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}\cmidrule(l){8-8}
+Backbone & M par. & med. & $\le$2\% & med. & $\le$5\% & med. & med.\\
+\midrule
+\ReaderRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:reader} compares the readers. \ReaderText{} The gap between drawn and real pictures is large. On the check photographs
+the pivot and the tip are mostly right, and the scale points fail on instruments that a plant gauge does not resemble,
+such as kitchen scales with a full circle. With a scale marked once, as in an installation, the median error is
+\RealMarkedMedian{}. Points marked by a person give \PersonMedian{}, which is the best that geometry can reach on these labels.
+
+\subsection{Attacks}
+
+\begin{table}[t]
+\caption{Attacks on the screen, each seen by six cameras. Delay: median seconds from the start of the attack to the alarm.}
+\label{tab:attacks}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Attack & Runs & Found & Delay & Screen named & No camera\\
+\midrule
+\AttackRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:attacks} shows the runs. \AttackText{} The last column uses the plant transformer without a camera, with a limit set so
+that it stays quiet on the fourth normal recording. \PlantOnlyText{}
+
+\begin{table}[t]
+\caption{Camera positions. Read: share of seconds with a trusted reading. Error: 95th percentile in normal running after the installation.}
+\label{tab:places}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Position & Read & Error (bar) & Found & False alarms\\
+\midrule
+\PlaceRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:places} separates the camera positions. \PlaceText{} When the screen was right and the camera saw an old film, the
+camera was named in \FaultNamed{} of \FaultRuns{} runs.
+
+\subsection{Plant model}
+
+On the held-out normal recording, the median error of the expected pressure is \PlantMedian{}\,bar and the 95th percentile
+\PlantHigh{}\,bar. A linear model with the same inputs reaches \LinearMedian{} and \LinearHigh{}\,bar, so the transformer
+mainly avoids the large errors. Used alone as a detector on all \HaiAttacks{} attacks of HAI, it finds \PlantFound{},
+more than the linear model (\LinearFound) and a principal component analysis (\PcaFound). But it also raises
+\PlantFalsePerDay{} false alarms a day, against \LinearFalsePerDay{} and \PcaFalsePerDay{}. No operator would keep such an
+alarm switched on. In GaugeWitness this model therefore only names the liar after needle and screen have disagreed.
+
+\subsection{Reports and running system}
+
+The right passage was among the first five for \AdviceFinal{} of \AdviceQuestions{} questions that played no part in choosing
+the search; word search alone reached \AdviceWords{}. A first choice, made on 40 questions only, had failed on fresh ones
+and was replaced.
+Over \ReportAlarms{} alarms, the language model (\ReportModel) passed the check in \ReportWritten{} of the cases, and
+fixed rules wrote the rest. In the complete system with separate containers and networks, the alarm for a frozen screen
+came \SystemFreeze{}\,s after the attack began.
+
+\section{Limitations}
+
+The chain from camera to verdict was tested with drawn pictures of a real pressure curve. A real camera brings problems
+that we did not draw. The plant is a test plant, and only one pressure was watched. Seven real attacks moved this pressure
+openly; the hiding on top of them is ours. A lie smaller than the camera can see stays unseen. The method needs a gauge at the
+place of the value, and it protects nothing else. The settings of the decision rule were chosen before the runs on the two
+test days and not tuned on them, but the author knew the data set. Only one reader was trained per backbone, so small
+differences in Table~\ref{tab:reader} may be chance.
+
+\section{Conclusion}
+
+A gauge that is already on the pipe can serve as a witness that an attacker in the network cannot reach. A small vision
+transformer reads it well enough in simulation to expose false screen values in seconds, and a model of the other sensors
+can often tell which side is wrong. The next step is a camera in front of a real gauge of a running plant.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

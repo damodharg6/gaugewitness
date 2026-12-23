@@ -87,6 +87,10 @@ experiments: ## Measure everything again
 	$(ML).score_plant
 	$(ML).attack_runs $(READER)
 
+results: ## Write the measured numbers into the README, the website and the paper
+	$(ML).make_results
+	python3 paper/numbers.py
+
 site: ## Write the website's recording, camera views and test values
 	$(ML).make_story
 	$(ML).make_web
