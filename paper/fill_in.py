@@ -193,7 +193,7 @@ def main() -> None:
         **advice(read("advice"), read("reports")),
         "SystemFreeze": str(read("e2e")["freeze"]["alarm_after"]),
     }
-    lines = ["% Written by numbers.py from the measured files. Do not edit."]
+    lines = ["% Written by fill_in.py from the measured files. Do not edit."]
     lines += [rf"\newcommand{{\{name}}}{{{value}}}" for name, value in macros.items()]
     (HERE / "numbers.tex").write_text("\n".join(lines) + "\n")
 

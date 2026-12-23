@@ -17,7 +17,7 @@ jobs:
         with:
           persist-credentials: false
       - name: The numbers in the paper are the measured ones
-        run: python3 paper/numbers.py && git diff --exit-code -- paper
+        run: python3 paper/fill_in.py && git diff --exit-code -- paper
       - run: sudo apt-get update -qq && sudo apt-get install -qq --no-install-recommends latexmk poppler-utils
           texlive-latex-recommended texlive-publishers texlive-pictures texlive-fonts-recommended
       - run: latexmk -pdf -interaction=nonstopmode -halt-on-error gaugewitness.tex
