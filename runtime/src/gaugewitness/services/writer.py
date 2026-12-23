@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from gaugewitness.adapters.advice import AdviceSearch
+from gaugewitness.domain.judge import Verdict
 from gaugewitness.domain.report import (
     HEADLINES,
     QUESTIONS,
@@ -70,7 +71,9 @@ class Reporter:
     async def write(self, facts: Facts) -> Report:
         sources = self.sources(facts)
         refused: list[str] = []
-        for _ in range(TRIES if self._writer else 0):
+        # A blind camera measured nothing that a model could describe
+        tries = 0 if self._writer is None or facts.verdict is Verdict.BLIND else TRIES
+        for _ in range(tries):
             assert self._writer is not None  # noqa: S101 - for the type checker
             try:
                 answer = json.loads(await self._writer.write(SYSTEM, order(facts, sources)))

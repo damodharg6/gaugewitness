@@ -78,7 +78,7 @@ def prepared(report: Report, name: str, plant: str) -> dict[str, Any]:
 def alarms(count: int) -> Iterator[Facts]:
     """Different alarms, the same ones in every run."""
     rng = np.random.default_rng(2026)
-    kinds = list(QUESTIONS)
+    kinds = [verdict for verdict in QUESTIONS if verdict is not Verdict.BLIND]
     for i in range(count):
         screen = float(rng.uniform(0.6, 1.8))
         gap = float(rng.choice([-1, 1]) * rng.uniform(0.08, 0.6))

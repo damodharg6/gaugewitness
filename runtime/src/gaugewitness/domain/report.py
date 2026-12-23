@@ -125,8 +125,13 @@ PLAIN: dict[Verdict, tuple[str, ...]] = {
 
 def what_happened(facts: Facts) -> str:
     a, b = f"{facts.screen:.2f} {facts.unit}", f"{facts.gauge:.2f} {facts.unit}"
+    if facts.verdict is Verdict.BLIND:
+        return (
+            f"At {facts.started} the camera had delivered no readable picture for half a minute. "
+            f"The control screen showed {a} for {facts.tag}, and nothing checks this value now."
+        )
     text = f"At {facts.started} the control screen showed {a} for {facts.tag}, but the needle stood at {b}."
-    if facts.plant is None or facts.verdict is Verdict.BLIND:
+    if facts.plant is None:
         return text
     side = {
         Verdict.SCREEN_FALSE: "This fits the gauge better than the screen.",

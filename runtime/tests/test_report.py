@@ -79,6 +79,12 @@ def test_without_a_plant_model_no_side_is_taken() -> None:
     assert "other sensors" not in what_happened(replace(FACTS, plant=None, plant_sigma=None))
 
 
+def test_a_blind_camera_is_never_quoted_with_a_reading() -> None:
+    text = what_happened(replace(FACTS, verdict=Verdict.BLIND))
+    assert f"{FACTS.gauge:.2f}" not in text
+    assert f"{FACTS.screen:.2f}" in text
+
+
 class _Search:
     def find(self, question: str, count: int) -> list[Passage]:
         return [Passage(i, s.source, s.title, s.url, s.text) for i, s in enumerate(SOURCES)]

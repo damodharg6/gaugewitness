@@ -34,8 +34,10 @@ export interface Prepared {
 export function whatHappened(facts: Facts): string {
   const a = `${facts.screen.toFixed(2)} ${facts.unit}`;
   const b = `${facts.gauge.toFixed(2)} ${facts.unit}`;
+  if (facts.verdict === "blind")
+    return `At ${facts.started} the camera had delivered no readable picture for half a minute. The control screen showed ${a} for ${facts.tag}, and nothing checks this value now.`;
   const text = `At ${facts.started} the control screen showed ${a} for ${facts.tag}, but the needle stood at ${b}.`;
-  if (facts.plant === null || facts.verdict === "blind") return text;
+  if (facts.plant === null) return text;
   const side =
     facts.verdict === "screen_false"
       ? "This fits the gauge better than the screen."
