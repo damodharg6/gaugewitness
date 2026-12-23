@@ -31,7 +31,8 @@ const LIMIT = 12;
 const LARGEST_STEP = 4;
 const CLEAR = 20;
 const BLIND = 30;
-const BELIEF_LIMIT = 4;
+const PLANT_ERROR = 0.03;
+const BELIEF_LIMIT = 16;
 const BELIEF_MEMORY = 0.95;
 
 const ALARMS: ReadonlySet<Verdict> = new Set(["screen_false", "camera_wrong", "unclear"]);
@@ -81,7 +82,7 @@ export class Judge {
       return;
     }
     const nearer = Math.abs(now.plant - now.screen) - Math.abs(now.plant - needle);
-    const favour = nearer / Math.max(now.plantSigma, 1e-9);
+    const favour = nearer / Math.max(now.plantSigma, PLANT_ERROR);
     this.belief = this.belief * BELIEF_MEMORY + Math.max(-1.5, Math.min(1.5, favour));
   }
 

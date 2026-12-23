@@ -13,6 +13,7 @@ Pure logic: no clock, no network, no NumPy. The website runs the same rules in T
 
 import math
 from collections import deque
+from collections.abc import Collection
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -45,7 +46,8 @@ class Settings:
     largest_step: float = 4.0  # one single bad picture may not add more than this
     clear_seconds: int = 20  # agreement needed to end an alarm
     blind_seconds: int = 30
-    belief_limit: float = 4.0  # how clearly the plant model must favour one side
+    plant_error: float = 0.03  # in a fast change the plant model is this far off, whatever sigma it states
+    belief_limit: float = 16.0  # how clearly the plant model must favour one side; chosen by `tune_judge`
     belief_memory: float = 0.95
 
 
@@ -68,6 +70,12 @@ class Opinion:
     pressure: float  # 0 = calm, 1 = alarm
     belief: float  # above 0: the plant model supports the camera; below 0: the screen
     changed: bool  # the verdict is new in this second
+
+
+def beyond(value: float, lately: Collection[float]) -> float:
+    """How far a value is outside of everything that the other side showed lately."""
+    low, high = min(lately), max(lately)
+    return value - high if value > high else value - low if value < low else 0.0
 
 
 class Judge:
@@ -98,17 +106,12 @@ class Judge:
             return self._opinion(0.0, before)
         self._unread = 0
         needle = now.camera - self._set.offset
-        difference = self._beyond_delay(needle)
+        difference = beyond(needle, self._screens)  # the camera is a little late
         sigma = math.hypot(now.camera_sigma, self._set.gauge_error)
         self._add(abs(difference) / sigma)
         self._ask_plant(now, needle)
         self._verdict = self._decide(abs(difference) / sigma)
         return self._opinion(difference, before)
-
-    def _beyond_delay(self, needle: float) -> float:
-        """The needle may match any screen value of the last few seconds; the camera is a little late."""
-        low, high = min(self._screens), max(self._screens)
-        return needle - high if needle > high else needle - low if needle < low else 0.0
 
     def _add(self, sigmas: float) -> None:
         step = min(sigmas - self._set.slack, self._set.largest_step)
@@ -120,7 +123,8 @@ class Judge:
             self._belief *= self._set.belief_memory
             return
         # How much nearer the camera is to the plant model than the screen. One second alone cannot decide.
-        favour = (abs(now.plant - now.screen) - abs(now.plant - needle)) / max(now.plant_sigma, 1e-9)
+        nearer = abs(now.plant - now.screen) - abs(now.plant - needle)
+        favour = nearer / max(now.plant_sigma, self._set.plant_error)
         self._belief = self._belief * self._set.belief_memory + max(-1.5, min(1.5, favour))
 
     def _decide(self, sigmas: float) -> Verdict:
