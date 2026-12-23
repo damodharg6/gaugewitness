@@ -80,7 +80,7 @@ export function Landing() {
           </Chapter>
 
           <Chapter id="film" title="One minute in the control room">
-            <video className="w-full bg-bottle" controls preload="none" poster="film.webp" width={1280} height={720}>
+            <video className="w-full bg-bottle" controls preload="none" poster="film.jpg" width={1280} height={720}>
               <source src="film.mp4" type="video/mp4" />
               <track kind="captions" src="film.vtt" srcLang="en" label="English" default />
             </video>
