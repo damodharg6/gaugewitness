@@ -8,6 +8,7 @@ import functools
 import math
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import cv2
 import numpy as np
@@ -247,73 +248,103 @@ def _scale(rng: np.random.Generator, picture: Image.Image, s: _Style, fixed: tup
         )
 
 
-def _needle_shape(rng: np.random.Generator, s: _Style, angle: float, reach: float) -> list[tuple[float, float]]:
-    """Outline of a needle. The last corner before the shape turns back is the tip."""
+Outline = list[tuple[float, float]]  # along the needle and across it, seen from the pivot
+
+
+@dataclass(frozen=True, slots=True)
+class _Needle:
+    """Everything about a needle except where it points."""
+
+    outline: Outline
+    reach: float
+    limit: tuple[Outline, float, Colour] | None  # a second pointer for a limit or a maximum, not the value
+    shadow: tuple[float, float, int, float] | None  # shift in x and y, darkness, blur
+    cap: tuple[float, Colour]
+    dot: tuple[float, Colour] | None
+
+
+def _outline(rng: np.random.Generator, s: _Style, reach: float) -> Outline:
+    """The corner at (reach, 0) is the tip."""
     r = s.radius
     wide, tail = r * rng.uniform(0.018, 0.06), r * rng.choice((0.0, rng.uniform(0.1, 0.35)))
-    side = angle + math.pi / 2
     kind = int(rng.integers(4))
-
-    def off(along: float, across: float) -> tuple[float, float]:
-        px, py = _at(s.centre, along, angle)
-        return px + across * math.cos(side), py + across * math.sin(side)
-
     end = wide * (1.0 if kind == 1 else 0.18)  # 1: a straight bar, the others get thinner
-    shape = [
-        off(-tail, -wide * 1.2),
-        off(0, -wide),
-        off(reach * 0.97, -end),
-        off(reach, 0),
-        off(reach * 0.97, end),
-    ]
+    shape = [(-tail, -wide * 1.2), (0.0, -wide), (reach * 0.97, -end), (reach, 0.0), (reach * 0.97, end)]
     if kind == 2:  # an arrow head
         shape = [
-            off(-tail, -wide),
-            off(0, -wide * 0.6),
-            off(reach * 0.8, -wide * 0.5),
-            off(reach * 0.8, -wide * 1.6),
-            off(reach, 0),
-            off(reach * 0.8, wide * 1.6),
-            off(reach * 0.8, wide * 0.5),
-            off(0, wide * 0.6),
+            (-tail, -wide),
+            (0.0, -wide * 0.6),
+            (reach * 0.8, -wide * 0.5),
+            (reach * 0.8, -wide * 1.6),
+            (reach, 0.0),
+            (reach * 0.8, wide * 1.6),
+            (reach * 0.8, wide * 0.5),
+            (0.0, wide * 0.6),
         ]
-    return [*shape, off(0, wide if kind != 2 else wide * 0.6), off(-tail, wide * 1.2)]
+    return [*shape, (0.0, wide if kind != 2 else wide * 0.6), (-tail, wide * 1.2)]
 
 
-def _needles(rng: np.random.Generator, picture: Image.Image, s: _Style, fraction: float) -> tuple[float, float]:
-    (x, y), r = s.centre, s.radius
-    first = s.middle - s.length / 2
-    if rng.random() < 0.12:  # a second pointer that shows a limit or a maximum, not the value
-        extra = _needle_shape(rng, s, first + s.length * rng.random(), r * rng.uniform(0.5, 0.95))
-        thin = [((px - x) * 0.96 + x, (py - y) * 0.96 + y) for px, py in extra]
-        ImageDraw.Draw(picture).polygon(thin, fill=_pick(rng, ((205, 30, 30), (40, 140, 60), (230, 170, 30))))
-    angle, reach = first + s.length * fraction, r * rng.uniform(0.72, 1.0)
-    shape = _needle_shape(rng, s, angle, reach)
-    if rng.random() < 0.75:  # the shadow on the dial
-        half = CANVAS // 2
-        shadow = Image.new("L", (half, half), 0)
+def _turned(outline: Outline, s: _Style, angle: float) -> Outline:
+    side = angle + math.pi / 2
+    out = []
+    for along, across in outline:
+        px, py = _at(s.centre, along, angle)
+        out.append((px + across * math.cos(side), py + across * math.sin(side)))
+    return out
+
+
+def _plan_needle(rng: np.random.Generator, s: _Style) -> _Needle:
+    r, limit = s.radius, None
+    if rng.random() < 0.12:
+        at = s.middle - s.length / 2 + s.length * rng.random()
+        outline = _outline(rng, s, r * rng.uniform(0.5, 0.95))
+        limit = outline, at, _pick(rng, ((205, 30, 30), (40, 140, 60), (230, 170, 30)))
+    reach = r * rng.uniform(0.72, 1.0)
+    outline = _outline(rng, s, reach)
+    shadow = None
+    if rng.random() < 0.75:
         dx, dy = rng.normal(0, r * 0.03, 2)
-        moved = [((px + dx) / 2, (py + dy) / 2) for px, py in shape]
-        ImageDraw.Draw(shadow).polygon(moved, fill=int(rng.integers(40, 140)))
-        soft = cv2.GaussianBlur(np.asarray(shadow), (0, 0), float(half * rng.uniform(0.003, 0.01)))
+        shadow = float(dx), float(dy), int(rng.integers(40, 140)), float(CANVAS // 2 * rng.uniform(0.003, 0.01))
+    cap = r * rng.uniform(0.04, 0.13), _pick(rng, (s.needle, (150, 150, 150), (180, 150, 80)), 10)
+    dot = None
+    if rng.random() < 0.5:
+        dot = cap[0] * rng.uniform(0.2, 0.6), _pick(rng, ((90, 90, 90), (210, 210, 205)))
+    return _Needle(outline, reach, limit, shadow, cap, dot)
+
+
+def _needles(plan: _Needle, picture: Image.Image, s: _Style, fraction: float) -> tuple[float, float]:
+    """Paints the needle and returns the place of its tip."""
+    x, y = s.centre
+    draw = ImageDraw.Draw(picture)
+    if plan.limit:
+        outline, at, colour = plan.limit
+        draw.polygon([((px - x) * 0.96 + x, (py - y) * 0.96 + y) for px, py in _turned(outline, s, at)], fill=colour)
+    angle = s.middle - s.length / 2 + s.length * fraction
+    shape = _turned(plan.outline, s, angle)
+    if plan.shadow:
+        dx, dy, dark, blur = plan.shadow
+        shadow = Image.new("L", (CANVAS // 2, CANVAS // 2), 0)
+        ImageDraw.Draw(shadow).polygon([((px + dx) / 2, (py + dy) / 2) for px, py in shape], fill=dark)
+        soft = cv2.GaussianBlur(np.asarray(shadow), (0, 0), blur)
         soft = cv2.resize(soft, picture.size, interpolation=cv2.INTER_LINEAR)
         picture.paste((0, 0, 0), mask=Image.fromarray(soft))
     draw = ImageDraw.Draw(picture)
     draw.polygon(shape, fill=s.needle)
-    cap = r * rng.uniform(0.04, 0.13)
-    draw.ellipse(
-        (x - cap, y - cap, x + cap, y + cap), fill=_pick(rng, (s.needle, (150, 150, 150), (180, 150, 80)), 10)
-    )
-    if rng.random() < 0.5:
-        dot = cap * rng.uniform(0.2, 0.6)
-        draw.ellipse((x - dot, y - dot, x + dot, y + dot), fill=_pick(rng, ((90, 90, 90), (210, 210, 205))))
-    return _at(s.centre, reach, angle)
+    for part in (plan.cap, plan.dot):
+        if part:
+            size, colour = part
+            draw.ellipse((x - size, y - size, x + size, y + size), fill=colour)
+    return _at(s.centre, plan.reach, angle)
 
 
-def _wear(rng: np.random.Generator, field: Image8, s: _Style, hard: float) -> tuple[Image8, NDArray[np.float32]]:
-    """Dirt, scratches and glare on the glass, and light from one side.
+Mask = NDArray[np.float32]
 
-    Returns the picture and how much is covered at each place, 0..1, in the small size.
+
+def _wear(rng: np.random.Generator, field: Image8, s: _Style, hard: float) -> tuple[Mask, Mask, Mask]:
+    """Dirt, scratches and glare on the glass, and light from one side, all in the small size.
+
+    Returns the share of the dial that stays visible, the paint on top of it, and how much is covered. The
+    scratches go straight into `field`.
     """
     keep = np.ones((SOFT, SOFT), np.float32)  # the share of the dial that is still visible
     paint = np.zeros((SOFT, SOFT, 3), np.float32)
@@ -355,11 +386,15 @@ def _wear(rng: np.random.Generator, field: Image8, s: _Style, hard: float) -> tu
         line = np.linspace(-1, 1, SOFT, dtype=np.float32)
         light = 1 + float(rng.uniform(0.1, 0.55)) * (line[None] * math.cos(a) + line[:, None] * math.sin(a))
         keep, paint = keep * light, paint * light[..., None]
+    return keep, paint, cover
+
+
+def _worn(field: Image8, keep: Mask, paint: Mask) -> Image8:
     size = (CANVAS, CANVAS)
     many = cv2.merge([cv2.resize(keep, size, interpolation=cv2.INTER_LINEAR)] * 3)
     out = cv2.multiply(field, many, dtype=cv2.CV_32F)
     out = cv2.add(out, cv2.resize(paint, size, interpolation=cv2.INTER_LINEAR), dtype=cv2.CV_8U)
-    return np.asarray(out, np.uint8), cover
+    return np.asarray(out, np.uint8)
 
 
 def _camera(rng: np.random.Generator, s: _Style, tilt: float, loose: float) -> NDArray[np.float64]:
@@ -429,8 +464,10 @@ def draw_dial(
     picture = Image.fromarray(_background(rng))
     _face(rng, picture, s)
     _scale(rng, picture, s)
-    tip = _needles(rng, picture, s, fraction)
-    field, cover = _wear(rng, np.asarray(picture).copy(), s, difficulty)
+    tip = _needles(_plan_needle(rng, s), picture, s, fraction)
+    field = np.asarray(picture).copy()
+    keep, paint, cover = _wear(rng, field, s, difficulty)
+    field = _worn(field, keep, paint)
     matrix = _camera(rng, s, tilt * float(rng.random() ** 0.7), loose)
     # The picture gets smaller, so blur first. Without this, thin ticks turn into a false pattern.
     field = np.asarray(cv2.GaussianBlur(field, (0, 0), 0.32 * CANVAS / OUT), np.uint8)
@@ -452,22 +489,31 @@ class FixedCamera:
     trembles by a fraction of a pixel, and the lamp reflected in the glass gets brighter and darker.
     """
 
-    def __init__(self, seed: int, *, top: float, unit: str, tilt: float = 0.3, hard: float = 0.0) -> None:
+    def __init__(
+        self, seed: int, *, top: float, unit: str, tilt: float = 0.3, hard: float = 0.0, wall: Colour | None = None
+    ) -> None:
         self._seed, self._hard = seed, hard
         dice = np.random.default_rng((seed, 0))
         style = _style(dice)
         while style.panel or not 4.4 < style.length < 5.1 or abs(style.middle + math.pi / 2) > 0.2:
             style = _style(dice)  # a pressure gauge in a plant is round and has a scale of about 270 degrees
         self._style = style
-        self._empty = Image.fromarray(_background(dice))
+        behind = _background(dice)
+        if wall:  # a plain painted wall with soft light instead of a random one
+            shade = 1.12 - 0.3 * np.linspace(0, 1, CANVAS, dtype=np.float32)[:, None, None]
+            behind = np.clip(np.array(wall, np.float32) * shade * np.ones((1, CANVAS, 1)), 0, 255).astype(np.uint8)
+        self._empty = Image.fromarray(behind)
         _face(dice, self._empty, style)
         _scale(dice, self._empty, style, (top, unit))
         self._matrix = _camera(dice, style, tilt, 0.05)
+        self._needle = _plan_needle(np.random.default_rng((seed, 1)), style)
 
     def frame(self, fraction: float, tick: int) -> Image8:
         picture = self._empty.copy()
-        _needles(np.random.default_rng((self._seed, 1)), picture, self._style, fraction)
-        field, _ = _wear(np.random.default_rng((self._seed, 2)), np.asarray(picture).copy(), self._style, self._hard)
+        _needles(self._needle, picture, self._style, fraction)
+        field = np.asarray(picture).copy()
+        keep, paint, _ = _wear(np.random.default_rng((self._seed, 2)), field, self._style, self._hard)
+        field = _worn(field, keep, paint)
         field = np.asarray(cv2.GaussianBlur(field, (0, 0), 0.32 * CANVAS / OUT), np.uint8)
         now = np.random.default_rng((self._seed, 3, tick))
         tremble = np.array([[1, 0, now.normal(0, 0.12)], [0, 1, now.normal(0, 0.12)], [0, 0, 1.0]])
@@ -476,3 +522,57 @@ class FixedCamera:
         )
         light = np.float32(1 + 0.12 * math.sin(tick / 37.0 + self._seed) * self._hard)
         return _lens(np.random.default_rng((self._seed, 4)), np.asarray(seen, np.float32) * light, self._hard, now)
+
+    def layers(self, size: int, *, washed: bool = False) -> "Layers":
+        """The same place in parts, so that a browser can paint the needle itself: dial, needle, dirty glass."""
+        empty = np.asarray(self._empty).copy()
+        keep, paint = np.ones((SOFT, SOFT), np.float32), np.zeros((SOFT, SOFT, 3), np.float32)
+        if not washed:
+            keep, paint, _ = _wear(np.random.default_rng((self._seed, 2)), empty, self._style, self._hard)
+        # Light from one side brightens or darkens the dial; only what covers it belongs to the glass
+        light = np.maximum(keep / np.maximum(1e-3, np.clip(keep, 0, 1)), 1)
+        grown = cv2.resize(light, (CANVAS, CANVAS), interpolation=cv2.INTER_LINEAR)[..., None]
+        dial = np.clip(empty * grown, 0, 255).astype(np.uint8)
+        cover = 1 - np.clip(keep, 0, 1)
+        colour = np.clip(paint / np.maximum(cover, 0.02)[..., None], 0, 255)
+        glass = np.dstack((colour, cover * 255)).astype(np.uint8)
+        matrix = np.diag([size / OUT, size / OUT, 1.0]) @ self._matrix
+        lift = matrix @ np.diag([CANVAS / SOFT, CANVAS / SOFT, 1.0])
+        view = {"flags": cv2.INTER_LINEAR, "borderMode": cv2.BORDER_REPLICATE}
+        soft = {**view, "borderMode": cv2.BORDER_CONSTANT}
+        return Layers(
+            np.asarray(cv2.warpPerspective(dial, matrix, (size, size), **view), np.uint8),
+            np.asarray(cv2.warpPerspective(glass, lift, (size, size), **soft), np.uint8),
+            matrix,
+            self._style,
+            self._needle,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class Layers:
+    dial: Image8  # without needle, seen by the camera
+    glass: Image8  # red, green, blue and how much is covered
+    matrix: NDArray[np.float64]  # drawing plane -> picture
+    style: _Style
+    needle: _Needle
+
+    def recipe(self) -> dict[str, Any]:
+        """Everything a program needs to paint the needle at any reading."""
+        s, n = self.style, self.needle
+        first = s.middle - s.length / 2
+        limit = n.limit and {"outline": n.limit[0], "angle": n.limit[1], "colour": n.limit[2]}
+        shadow = n.shadow and dict(zip(("x", "y", "dark", "blur"), n.shadow, strict=True))
+        parts = [{"radius": p[0], "colour": p[1]} for p in (n.cap, n.dot) if p]
+        return {
+            "size": self.dial.shape[0],
+            "matrix": self.matrix.round(9).tolist(),
+            "centre": s.centre,
+            "first": first,
+            "length": s.length,
+            "colour": s.needle,
+            "outline": n.outline,
+            "limit": limit,
+            "shadow": shadow,
+            "caps": parts,
+        }

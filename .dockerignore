@@ -1,0 +1,14 @@
+**
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!runtime/**
+!plant/**
+!ml/pyproject.toml
+!models/**
+!advice/**
+!web/dist/**
+!deploy/site.json
+**/__pycache__
+**/tests

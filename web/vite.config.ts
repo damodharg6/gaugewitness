@@ -1,0 +1,13 @@
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  base: "./", // relative links, so the pages also work in a sub-folder on GitHub Pages
+  // The runtime for the models finds its WebAssembly file next to itself
+  resolve: { conditions: ["onnxruntime-web-use-extern-wasm", "module", "browser", "development|production"] },
+  build: { rolldownOptions: { input: ["index.html", "room.html"] }, assetsInlineLimit: 0 },
+  server: { port: 5191, strictPort: true },
+  test: { environment: "jsdom", setupFiles: "./src/test-setup.ts" },
+});

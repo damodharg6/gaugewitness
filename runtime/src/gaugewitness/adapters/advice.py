@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 from numpy.typing import NDArray
-from tokenizers import Padding, Tokenizer, Truncation
+from tokenizers import Encoding, Padding, Tokenizer, Truncation
 
 from gaugewitness.domain.words import WordSearch, fuse
 
@@ -39,8 +39,11 @@ class _TextModel:
             str(folder / "model_quantized.onnx"), options, providers=["CPUExecutionProvider"]
         )
 
+    def encode(self, texts: Sequence[str] | Sequence[tuple[str, str]]) -> list[Encoding]:
+        return self._tokens.encode_batch(list(texts), padding=self._fill, truncation=self._cut)
+
     def run(self, texts: Sequence[str] | Sequence[tuple[str, str]]) -> Floats:
-        rows = self._tokens.encode_batch(list(texts), padding=self._fill, truncation=self._cut)
+        rows = self.encode(texts)
         feed = {
             "input_ids": np.array([r.ids for r in rows], np.int64),
             "attention_mask": np.array([r.attention_mask for r in rows], np.int64),
@@ -52,16 +55,24 @@ class _TextModel:
 class Meaning(_TextModel):
     """bge-small-en-v1.5: turns a text into 384 numbers. Texts about the same thing get similar numbers."""
 
-    def __init__(self, folder: Path, threads: int = 2) -> None:
+    def __init__(self, folder: Path, threads: int = 2, *, average: bool = False) -> None:
         super().__init__(folder, 384, threads)
+        self._average = average  # some other models describe a text by the mean of all its tokens
 
     def vectors(self, texts: Sequence[str], batch: int = 32) -> Floats:
         # Texts of similar length go together, so that short ones are not filled up to the longest one
         order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
-        parts = [self.run([texts[i] for i in order[k : k + batch]])[:, 0] for k in range(0, len(order), batch)]
+        parts = [self._describe([texts[i] for i in order[k : k + batch]]) for k in range(0, len(order), batch)]
         rows = np.empty_like(sorted_rows := np.concatenate(parts))
         rows[order] = sorted_rows
         return np.asarray(rows / np.linalg.norm(rows, axis=1, keepdims=True), np.float32)
+
+    def _describe(self, texts: Sequence[str]) -> Floats:
+        out = self.run(texts)
+        if not self._average:
+            return out[:, 0]
+        real = np.array([r.attention_mask for r in self.encode(texts)], np.float32)[..., None]
+        return np.asarray((out * real).sum(1) / real.sum(1), np.float32)
 
 
 class Sorter(_TextModel):

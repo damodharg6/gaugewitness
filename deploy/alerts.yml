@@ -1,0 +1,18 @@
+groups:
+  - name: witness
+    rules:
+      - alert: ScreenFalse
+        expr: witness_verdict{verdict="screen_false"} == 1
+        annotations: {summary: "The control screen is probably wrong. Trust the gauge."}
+      - alert: WitnessBlind
+        expr: witness_verdict{verdict="blind"} == 1
+        for: 1m
+        annotations: {summary: "The camera cannot read the gauge."}
+      - alert: TagsStopped
+        expr: rate(witness_tag_reads_total[1m]) < 0.5
+        for: 30s
+        annotations: {summary: "The control system's values do not arrive every second."}
+      - alert: ReadingSlow
+        expr: histogram_quantile(0.95, sum by (le) (rate(witness_reading_seconds_bucket[5m]))) > 0.5
+        for: 2m
+        annotations: {summary: "Reading a picture takes more than half a second."}

@@ -1,0 +1,116 @@
+# The whole system on one computer:  make up   ->  http://127.0.0.1:8030
+#
+#   plant network     the simulated plant, and the two services that may look into it: eye and tap
+#   witness network   everything else. Nothing here can reach the plant
+name: gaugewitness
+
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp]
+  logging: {driver: json-file, options: {max-size: 5m, max-file: "2"}}
+
+x-witness: &witness
+  <<: *hardened
+  image: gaugewitness/witness
+  build: {context: ., dockerfile: deploy/Dockerfile, target: witness}
+  depends_on: {nats: {condition: service_healthy}}
+
+services:
+  plant:
+    <<: *hardened
+    image: gaugewitness/plant
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      target: plant
+      args: {PACKAGE: gaugewitness-plant, EXTRA: simulator}
+    networks: [plant, outside]
+    ports: ["127.0.0.1:8031:8031"]  # only to press the attack buttons
+    mem_limit: 300m
+    healthcheck: &web-check
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8031/state', timeout=3)"]
+      interval: 10s
+      start_period: 40s
+
+  eye:
+    <<: *witness
+    command: [eye]
+    environment: {WITNESS_NATS: "nats://nats:4222", WITNESS_CAMERA: "http://plant:8031/camera.jpg"}
+    depends_on: {nats: {condition: service_healthy}, plant: {condition: service_healthy}}
+    networks: [plant, witness]
+    mem_limit: 350m
+
+  tap:
+    <<: *witness
+    command: [tap]
+    environment: {WITNESS_NATS: "nats://nats:4222", WITNESS_OPCUA: "opc.tcp://plant:4840/plant"}
+    depends_on: {nats: {condition: service_healthy}, plant: {condition: service_healthy}}
+    networks: [plant, witness]
+    mem_limit: 200m
+
+  bench:
+    <<: *witness
+    command: [bench]
+    environment: {WITNESS_NATS: "nats://nats:4222"}
+    networks: [witness]
+    mem_limit: 250m
+
+  desk:
+    <<: *witness
+    command: [desk]
+    environment:
+      WITNESS_NATS: nats://nats:4222
+      WITNESS_DATABASE: postgresql://witness:${POSTGRES_PASSWORD:?run make setup first}@postgres:5432/witness
+      WITNESS_TOKEN: ${WITNESS_TOKEN:?run make setup first}
+      WITNESS_HOST: 0.0.0.0
+      WITNESS_LLM_URL: ${WITNESS_LLM_URL:-}
+      WITNESS_LLM_MODEL: ${WITNESS_LLM_MODEL:-}
+    depends_on: {nats: {condition: service_healthy}, postgres: {condition: service_healthy}}
+    networks: [witness, outside]
+    ports: ["127.0.0.1:8030:8030"]
+    mem_limit: 450m
+    healthcheck:
+      test: [CMD, python, -c, "import json,urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1:8030/api/health', timeout=3))['ok']"]
+      interval: 10s
+      start_period: 60s
+
+  nats:
+    <<: *hardened
+    image: nats:2.12-alpine
+    command: [--jetstream, --store_dir, /data, --http_port, "8222"]
+    volumes: [nats:/data]
+    networks: [witness]
+    mem_limit: 100m
+    healthcheck:
+      test: [CMD, wget, -qO-, "http://127.0.0.1:8222/healthz"]
+      interval: 5s
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment: {POSTGRES_USER: witness, POSTGRES_DB: witness, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?run make setup first}"}
+    volumes: [postgres:/var/lib/postgresql]
+    networks: [witness]
+    mem_limit: 200m
+    healthcheck:
+      test: [CMD, pg_isready, -U, witness]
+      interval: 5s
+
+  prometheus:
+    <<: *hardened
+    image: prom/prometheus:v3.8.0
+    profiles: [watch]
+    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./deploy/alerts.yml:/etc/prometheus/alerts.yml:ro", "prometheus:/prometheus"]
+    networks: [witness, outside]
+    ports: ["127.0.0.1:8032:9090"]
+    mem_limit: 200m
+
+networks:
+  plant: {internal: true}
+  witness: {internal: true}
+  outside: {}
+
+volumes: {nats: {}, postgres: {}, prometheus: {}}

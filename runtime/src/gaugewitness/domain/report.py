@@ -32,7 +32,8 @@ class Facts:
             f"Place: {self.place}, value {self.tag}",
             f"The control screen showed {self.screen:.2f} {self.unit}.",
             f"The needle of the gauge showed {self.gauge:.2f} {self.unit}.",
-            f"The difference was {abs(self.gauge - self.screen):.2f} {self.unit}.",
+            # From the rounded values, so that everybody who checks the subtraction gets the same
+            f"The difference was {abs(round(self.gauge, 2) - round(self.screen, 2)):.2f} {self.unit}.",
         ]
         if self.plant is not None and self.plant_sigma is not None:
             out.append(

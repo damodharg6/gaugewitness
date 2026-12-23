@@ -1,0 +1,6 @@
+global: {scrape_interval: 5s, evaluation_interval: 5s}
+rule_files: [alerts.yml]
+scrape_configs:
+  - job_name: witness
+    static_configs:
+      - targets: [eye:9100, tap:9100, bench:9100, desk:8030]
