@@ -65,5 +65,9 @@
    "reader": 24.9,
    "reader-web": 8.8
   }
+ },
+ "plant": {
+  "largest_change_bar": 0.0,
+  "megabytes": 1.93
  }
 }

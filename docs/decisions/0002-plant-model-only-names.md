@@ -6,6 +6,12 @@ which of them is wrong.
 **Why.** The plant model learns what is normal from a recording. A new operating state looks strange to it and would
 cause false alarms. A needle is a measurement, not an opinion.
 
+We measured this. As an alarm on its own, the plant transformer finds 35 of the 52 attacks in the HAI recordings, more
+than a linear model (25) and a principal component analysis (22). It also raises 37 false alarms a day, and nobody
+would leave such an alarm switched on. Its guess of the pressure is good enough to choose between two sides: half of the
+time it is within 0.010 bar, and 95 % of the time within 0.027 bar. The linear model is nearly as good in the usual case
+(0.011 bar) and worse in the bad ones (0.038 bar). Results: `ml/results/plant.json`.
+
 **A trap we found.** In the HAI recording two other values follow the pressure: a copy inside the controller (`DM-PIT01`) and
 the pressure of the simulated turbine (`P4_ST_PT01`). During an attack both tell the same lie. A copy is not a second
 witness, so the model never sees sensors of the same family as the value it checks.
