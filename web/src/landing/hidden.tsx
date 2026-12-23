@@ -32,8 +32,8 @@ function Chart({ wide: WIDE, minutes, className }: { wide: number; minutes: numb
 /** The recorded screen value during attack AP02 of the HAI recording. */
 export function HiddenChart() {
   return (
-    <figure className="panel">
-      <Chart wide={720} minutes={[0, 1, 2, 3, 4, 5]} className="hidden sm:block" />
+    <figure className="bg-enamel p-4">
+      <Chart wide={500} minutes={[0, 1, 2, 3, 4, 5]} className="hidden sm:block" />
       <Chart wide={360} minutes={[0, 2, 4]} className="sm:hidden" />
       <figcaption className="mt-2 text-sm text-moss">
         Pressure on the control screen in bar, 12 August 2022. Recording: <a href="https://github.com/icsdataset/hai">HAI data set</a>, CC BY 4.0.

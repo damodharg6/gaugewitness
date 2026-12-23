@@ -126,7 +126,7 @@ def _judged(dice: np.random.Generator) -> list[dict[str, Any]]:
         (noisy(flat, 0.004), [*noisy(flat[:60], 0.01), *([None] * 60), *noisy(flat[:40], 0.01)], none, False),
         (noisy(flat, 0.004), [*noisy(flat, 0.0)], none, True),
     ]
-    out = []
+    out: list[dict[str, Any]] = []
     for screen, camera, plant, same in runs:
         settings = Settings(gauge_error=0.02, offset=0.01)
         judge, rows = Judge(settings), []

@@ -64,12 +64,6 @@
 }
 
 @layer components {
-  .page {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
-  }
-  .panel {
-    @apply rounded-md bg-enamel p-4 sm:p-5;
-  }
   .button {
     @apply inline-flex min-h-11 items-center justify-center rounded-md bg-bottle px-5 py-2 font-bold text-white no-underline hover:bg-moss disabled:opacity-60;
   }
@@ -78,6 +72,137 @@
   }
   .field {
     @apply min-h-11 rounded-md border-2 border-line bg-enamel px-3 py-1.5;
+  }
+
+  /* The control room: a board and three instruments on the wall, then the desk with keys and paper */
+  .board {
+    @apply grid gap-x-10 gap-y-3 px-4 pb-1 pt-3 sm:px-8 lg:grid-cols-[5fr_4fr] lg:items-start;
+  }
+  .tiles {
+    @apply grid grid-cols-3 gap-0.5 border-4 border-bottle bg-bottle text-center text-xs sm:text-sm;
+  }
+  .tiles > li {
+    @apply grid min-h-11 place-items-center bg-foam-deep px-1 leading-tight text-moss lg:min-h-13;
+  }
+  .tiles > .tile-calm {
+    @apply bg-enamel font-bold text-bottle;
+  }
+  .tiles > .tile-warn {
+    @apply bg-plate font-bold text-bottle;
+  }
+  .tiles > .tile-alarm {
+    @apply bg-signal font-bold text-white;
+    animation: lamp 500ms steps(2, jump-none) 4;
+  }
+  @keyframes lamp {
+    from {
+      background: var(--color-signal-dark);
+    }
+  }
+  .wall {
+    @apply grid grid-cols-2 gap-x-3 gap-y-5 px-4 pb-5 pt-3 sm:gap-x-8 sm:px-8 lg:grid-cols-[5fr_6fr_5fr];
+    /* the pipe on which everything hangs */
+    @media (width >= 64rem) {
+      background: linear-gradient(var(--color-line) 0 4px, var(--color-foam-deep) 4px 16px, var(--color-line) 16px 20px) 0 12rem / 100% 20px no-repeat;
+    }
+  }
+  .station {
+    @apply flex min-w-0 flex-col items-center gap-2;
+  }
+  .nameplate {
+    @apply w-full bg-foam text-center text-sm font-normal sm:text-base;
+  }
+  .bezel {
+    @apply relative aspect-square w-full max-w-68 overflow-hidden rounded-full border-6 sm:border-12 border-bottle bg-foam-deep;
+  }
+  .terminal {
+    @apply grid aspect-square w-full max-w-100 place-items-center rounded-md border-6 border-[#0a241b] bg-bottle p-2 sm:aspect-auto sm:h-68 sm:border-10;
+  }
+  .recorder {
+    @apply h-56 w-full border-10 border-b-4 border-foam-deep bg-foam-deep sm:h-68 sm:max-w-80;
+  }
+  .reading {
+    @apply w-full max-w-80 text-center text-xl font-bold sm:text-2xl leading-tight tabular-nums;
+  }
+  dl.reading {
+    @apply text-sm font-normal;
+  }
+  .desk {
+    @apply grid gap-x-10 gap-y-6 border-t-8 border-bottle bg-moss px-4 py-5 text-white sm:px-8 lg:grid-cols-[auto_1fr];
+  }
+  .keys {
+    @apply flex flex-wrap gap-1.5;
+  }
+  .key {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-sm bg-enamel px-3 text-sm text-bottle shadow-[0_4px_0_#0a241b];
+  }
+  .key:hover {
+    @apply bg-glow;
+  }
+  .key:has(:checked) {
+    @apply translate-y-0.75 bg-plate font-bold shadow-[0_1px_0_#0a241b];
+  }
+  .key:has(:focus-visible) {
+    @apply outline-3 outline-offset-3 outline-white;
+  }
+  fieldset:disabled .key:not(:has(:checked)) {
+    @apply cursor-default bg-line;
+  }
+  .desktop {
+    @apply grid grid-cols-[minmax(0,1fr)] items-start gap-8 bg-moss px-6 pb-10 pt-6 sm:px-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)];
+  }
+  .clipboard {
+    @apply relative scroll-mt-10 bg-enamel p-5 pt-10 shadow-[0_0_0_10px_#7a5a34] sm:p-8 sm:pt-12;
+  }
+  .clipboard::before {
+    content: "";
+    @apply absolute -top-5 left-1/2 h-10 w-40 -translate-x-1/2 rounded-sm bg-line shadow-[inset_0_-6px_0_var(--color-bottle)];
+  }
+  .logbook {
+    @apply border-l-24 border-bottle bg-[#dfeae1] p-5;
+  }
+  .shelf {
+    @apply grid grid-cols-[minmax(0,1fr)] items-start gap-x-14 gap-y-12 px-4 py-12 sm:px-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)];
+  }
+
+  /* The website: the instruments stay, the story moves. The ruler beside the text is the gauge's scale, unrolled. */
+  .witness {
+    @apply lg:grid lg:grid-cols-[minmax(0,11fr)_minmax(0,10fr)];
+  }
+  .instrument {
+    @apply sticky top-0 z-10 flex items-center gap-4 bg-foam px-4 py-2 shadow-[0_2px_0_var(--color-foam-deep)];
+    @apply lg:h-dvh lg:flex-col lg:justify-center lg:gap-0 lg:self-start lg:py-6 lg:pl-6 lg:pr-0 lg:shadow-none;
+  }
+  .gauge {
+    @apply relative aspect-square w-26 shrink-0 sm:w-32;
+    @apply lg:mr-32 lg:w-[min(38vw,74dvh)];
+  }
+  .mark {
+    @apply absolute whitespace-nowrap px-2 text-sm no-underline hover:underline;
+  }
+  .mark[aria-current] {
+    @apply bg-signal py-0.5 font-bold text-white;
+  }
+  .monitor {
+    @apply relative min-w-0 grow rounded-md bg-bottle px-4 py-2;
+    @apply lg:-mt-[8dvh] lg:mr-32 lg:w-[min(27vw,50dvh)] lg:grow-0 lg:border-6 lg:border-[#0a241b] lg:py-3;
+  }
+  .strip {
+    @apply -mx-4 -mb-2 mt-1 px-4 py-1 text-sm font-bold text-white lg:-mb-3 lg:mt-2 lg:text-base;
+  }
+  .story {
+    @apply px-4 sm:px-8 lg:pl-0 lg:pr-12;
+  }
+  .chapter {
+    @apply relative max-w-2xl scroll-mt-36 space-y-5 py-14 text-lg lg:min-h-[85dvh] lg:scroll-mt-0 lg:py-[14dvh] lg:pl-20;
+  }
+  @media (width >= 64rem) {
+    .chapter {
+      background: repeating-linear-gradient(var(--color-bottle) 0 1px, transparent 1px 14px) left top / 14px 100% no-repeat;
+    }
+  }
+  .chapter-bar {
+    @apply absolute left-5 hidden text-sm lg:block;
   }
 
   /* The emergency button on its yellow plate: the one loud thing on the page */

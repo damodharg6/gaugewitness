@@ -538,15 +538,14 @@ class FixedCamera:
         glass = np.dstack((colour, cover * 255)).astype(np.uint8)
         matrix = np.diag([size / OUT, size / OUT, 1.0]) @ self._matrix
         lift = matrix @ np.diag([CANVAS / SOFT, CANVAS / SOFT, 1.0])
-        soft = {**view, "borderMode": cv2.BORDER_CONSTANT}
+
+        def lay(layer: Image8, view: NDArray[np.float64], border: int) -> Image8:
+            seen = cv2.warpPerspective(layer, view, (size, size), flags=cv2.INTER_LINEAR, borderMode=border)
+            return np.asarray(seen, np.uint8)
+
         return Layers(
-            np.asarray(
-                cv2.warpPerspective(
-                    dial, matrix, (size, size), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE
-                ),
-                np.uint8,
-            ),
-            np.asarray(cv2.warpPerspective(glass, lift, (size, size), **soft), np.uint8),
+            lay(dial, matrix, cv2.BORDER_REPLICATE),
+            lay(glass, lift, cv2.BORDER_CONSTANT),
             matrix,
             self._style,
             self._needle,

@@ -38,9 +38,9 @@ export function Ask() {
   }
 
   return (
-    <section className="panel" aria-labelledby="ask-title">
-      <h2 id="ask-title" className="text-lg">Look something up</h2>
-      <p className="mt-1 text-moss">1,122 passages of official advice from the FBI, CISA, NIST and MITRE.</p>
+    <section aria-labelledby="ask-title">
+      <h2 id="ask-title" className="text-xl">Look something up</h2>
+      <p className="mt-1">1,122 passages of official advice from the FBI, CISA, NIST and MITRE.</p>
       <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); void ask(text); }}>
         <label className="min-w-0 flex-1 basis-56">
           <span className="sr-only">Words to look for</span>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { trusted } from "../core/geometry";
 import { SIDE, type GaugeReader, type Seen } from "./networks";
-import { Marks } from "./panels";
+import { Marks } from "./wall";
 
 const SHOWN = 560;
 
@@ -81,14 +81,14 @@ export function OwnGauge({ reader }: { reader: GaugeReader }) {
   const [from, to] = [Number(low), Number(high)];
   const value = read && Number.isFinite(from) && Number.isFinite(to) ? from + read.fraction * (to - from) : null;
   return (
-    <section className="panel" aria-labelledby="own-title">
-      <h2 id="own-title" className="text-lg">Try your own gauge</h2>
-      <p className="mt-1 max-w-prose text-moss">
+    <section aria-labelledby="own-title">
+      <h2 id="own-title" className="text-xl">Try your own gauge</h2>
+      <p className="mt-1 max-w-prose">
         Any round gauge with one needle: a pressure cooker, a tyre pump, a boiler. Fill the square with it. The picture stays on your device.
       </p>
-      <div className="mt-3 grid gap-5 sm:grid-cols-2">
-        <div className="relative overflow-hidden rounded-md bg-foam">
-          <canvas ref={shown} width={SHOWN} height={SHOWN} className="block w-full" role="img" aria-label="Your gauge" />
+      <div className="mt-5 grid items-center gap-6 sm:grid-cols-[3fr_4fr]">
+        <div className="bezel w-full max-w-72">
+          <canvas ref={shown} width={SHOWN} height={SHOWN} className="block size-full" role="img" aria-label="Your gauge" />
           <video ref={video} className="hidden" playsInline muted />
           {read && <Marks seen={seen} />}
         </div>
@@ -114,7 +114,7 @@ export function OwnGauge({ reader }: { reader: GaugeReader }) {
               value === null ? (
                 <p><strong className="block text-xl">Not readable.</strong> The network is not sure enough, so it gives no number. Come closer, avoid glare, or look at it from the front.</p>
               ) : (
-                <p><strong className="block text-3xl tabular-nums text-gauge">{value.toFixed(2)}</strong> {(read!.fraction * 100).toFixed(0)} % of the scale, read in {seen.milliseconds.toFixed(0)} ms</p>
+                <p><strong className="block text-3xl tabular-nums">{value.toFixed(2)}</strong> {(read!.fraction * 100).toFixed(0)} % of the scale, read in {seen.milliseconds.toFixed(0)} ms</p>
               )
             )}
           </div>

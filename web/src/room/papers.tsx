@@ -11,20 +11,20 @@ export function Report({ incident, report, empty, note }: {
 }) {
   if (!incident || !report)
     return (
-      <section className="panel" aria-labelledby="report-title">
-        <h2 id="report-title" className="text-lg">Report</h2>
+      <section id="report" className="clipboard" aria-labelledby="report-title">
+        <h2 id="report-title" className="text-xl">Report</h2>
         <p className="mt-2 max-w-prose text-moss">{incident ? "The report is being written." : empty}</p>
       </section>
     );
   const { facts } = incident;
   const say = (text: string) => fill(text, { ...facts, gauge: Number.isNaN(facts.gauge) ? facts.screen : facts.gauge });
   return (
-    <section className="panel" aria-labelledby="report-title">
+    <section id="report" className="clipboard" aria-labelledby="report-title">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 id="report-title" className="text-lg">Report on alarm {incident.number}</h2>
+        <h2 id="report-title" className="text-xl">Report on alarm {incident.number}</h2>
         <p className="text-sm text-moss">{incident.open ? "Still open" : "Closed, screen and gauge agree again"}</p>
       </div>
-      <p className="mt-3 text-xl font-bold">{report.headline}</p>
+      <p className="mt-3 font-bold">{report.headline}</p>
       <p className="mt-2 max-w-prose">{say(report.what)}</p>
       <h3 className="mt-5 text-base">What to do now</h3>
       <ol className="mt-2 max-w-prose list-decimal space-y-3 pl-6">
@@ -58,13 +58,13 @@ const EVENTS: Record<string, string> = {
 /** The log in which every entry carries the fingerprint of the entry before it. */
 export function Log({ log, broken, onForge }: { log: readonly Entry[]; broken: number | null; onForge?: () => void }) {
   return (
-    <section className="panel" aria-labelledby="log-title">
-      <h2 id="log-title" className="text-lg">Log that cannot be changed secretly</h2>
+    <section className="logbook" aria-labelledby="log-title">
+      <h2 id="log-title" className="text-xl">Log that cannot be changed secretly</h2>
       {log.length === 0 ? (
         <p className="mt-2 text-moss">Every alarm is written down here.</p>
       ) : (
         <>
-          <ul className="mt-3 divide-y divide-foam-deep">
+          <ul className="mt-3 divide-y divide-line">
             {log.slice(-6).map((entry) => {
               const bad = broken !== null && entry.number >= broken;
               return (
@@ -75,7 +75,7 @@ export function Log({ log, broken, onForge }: { log: readonly Entry[]; broken: n
                       <span className="tabular-nums">screen {String(entry.body["screen"])}, gauge {String(entry.body["gauge"])}</span>
                     )}
                   </span>
-                  <span className="block truncate font-mono text-xs text-moss">fingerprint {entry.mark}</span>
+                  <span className="block truncate font-mono text-xs">fingerprint {entry.mark}</span>
                 </li>
               );
             })}
