@@ -167,7 +167,9 @@ def main() -> None:
         "linear": linear(plant, learn),
         "pca": pca(learn),
     }
+    facts = json.loads((FOLDER / "training.json").read_text())
     out: dict[str, Any] = {
+        "network": {k: facts[k] for k in ("parameters", "sensors", "families", "minutes")},
         "attacks": sum(len(plant_data.attacks(t)) for t in tests),
         "score_every_s": EVERY,
         "methods": {},

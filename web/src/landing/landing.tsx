@@ -139,7 +139,7 @@ export function Landing() {
         </main>
       </div>
       <footer className="bg-bottle px-5 py-10 text-sm text-glow sm:px-10 [&_a]:text-white">
-        <p className="text-base text-white">GaugeWitness by Damodhar Giddaluru</p>
+        <p className="text-base text-white">GaugeWitness by Giddaluru Damodhar</p>
         <p className="mt-3 max-w-4xl">
           Sensor recordings: <a href={HAI}>HAI data set</a> (CC BY 4.0). Advice: FBI and CISA advisory AA26-097A, NIST SP 800-82 Rev. 3, MITRE
           ATT&amp;CK for ICS. © 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.

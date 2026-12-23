@@ -10,7 +10,7 @@ import torch
 from gaugewitness.domain.geometry import UnreadableDialError, from_rows, read_dial, reading_spread
 from numpy.typing import NDArray
 
-from gaugewitness_ml import paths, photos
+from gaugewitness_ml import make_dials, paths, photos
 from gaugewitness_ml.reader import BACKBONES, GaugeReader
 
 Values = NDArray[np.float64]
@@ -148,6 +148,10 @@ def main() -> None:
     seen, truth, chosen = real("test")
     moved = truth > 0.03
     out: dict[str, Any] = {
+        "taught_with": {
+            "drawn": make_dials.SETS["train"][0],
+            "photos": sum(p.split == "train" for p in photos.load()),
+        },
         "always_zero": {
             "real": summary(np.zeros_like(truth), truth),
             "real_moved": summary(np.zeros(moved.sum()), truth[moved]),
