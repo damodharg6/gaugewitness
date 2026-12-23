@@ -1,4 +1,7 @@
-"""Starts one service: python -m gaugewitness.services eye | tap | bench | desk"""
+"""Starts one service: python -m gaugewitness.services eye | tap | bench | desk
+
+`install` is not a service. It runs once after a camera has been mounted and prints the settings of that gauge.
+"""
 
 import argparse
 import asyncio
@@ -18,7 +21,7 @@ from gaugewitness.adapters.llm import ChatWriter
 from gaugewitness.adapters.models import OnnxGaugeReader, OnnxPlantModel
 from gaugewitness.adapters.plant_io import HttpCamera, OpcUaTags
 from gaugewitness.domain.messages import BadMessageError, Finding, Gauge, Message, Tags
-from gaugewitness.services import bench, eye, tap
+from gaugewitness.services import bench, eye, install, tap
 from gaugewitness.services.config import Config
 from gaugewitness.services.desk import Desk, build
 from gaugewitness.services.writer import SHAPE, Reporter
@@ -103,6 +106,19 @@ async def run_desk(config: Config, bus: NatsBus) -> None:
     )
 
 
+async def run_install(config: Config, seconds: int) -> None:
+    site, tags = config.load_site(), OpcUaTags(config.opcua, config.folder)
+    reader = OnnxGaugeReader(config.models / "reader.onnx")
+    await tags.open()
+    camera = HttpCamera(config.camera)
+    try:
+        pairs = await install.collect(site, camera, reader, tags, seconds)
+    finally:
+        await tags.close()
+        await camera.close()
+    print(install.measure(site, pairs).model_dump_json(indent=2))
+
+
 SERVICES = {"eye": run_eye, "tap": run_tap, "bench": run_bench, "desk": run_desk}
 
 
@@ -118,10 +134,15 @@ async def start(name: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("service", choices=SERVICES)
+    parser.add_argument("service", choices=[*SERVICES, "install"])
+    parser.add_argument("--seconds", type=int, default=60, help="for install: how long to compare")
     logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    asyncio.run(start(parser.parse_args().service))
+    args = parser.parse_args()
+    if args.service == "install":
+        asyncio.run(run_install(Config(), args.seconds))
+    else:
+        asyncio.run(start(args.service))
 
 
 if __name__ == "__main__":

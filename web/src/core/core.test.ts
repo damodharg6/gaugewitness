@@ -1,7 +1,7 @@
 // The Python services and this website must give the same answers. `vectors.json` was written by the Python code.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { readDial, readingSpread, trusted, UnreadableDial, type Point } from "./geometry";
+import { learnFace, readDial, readingSpread, trusted, UnreadableDial, type Point } from "./geometry";
 import { Judge } from "./judge";
 import { fill, whatHappened, type Serious } from "./report";
 import { ScreenAttack, type Lie } from "./tamper";
@@ -26,6 +26,26 @@ describe("geometry", () => {
     const sure = Array(7).fill(0.003) as number[];
     expect(trusted(points as unknown as Point[], sure, value)).not.toBeNull();
     expect(trusted(points as unknown as Point[], sure, value + 0.4)).toBeNull();
+  });
+});
+
+describe("mounted camera", () => {
+  const points = (p: unknown) => p as Point[];
+  const face = learnFace(vectors.marked.installs.map(points));
+
+  it("learns the same marks as in Python", () => {
+    face.forEach((p, i) => p.forEach((v, k) => expect(v).toBeCloseTo(vectors.marked.face[i]![k]!, 9)));
+  });
+
+  it("believes and refuses the same pictures", () => {
+    for (const look of vectors.marked.looks) {
+      const read = trusted(points(look.points), look.spread, look.guess, face);
+      if (look.read === null) expect(read).toBeNull();
+      else {
+        expect(read!.fraction).toBeCloseTo(look.read[0]!, 9);
+        expect(read!.spread).toBeCloseTo(look.read[1]!, 9);
+      }
+    }
   });
 });
 

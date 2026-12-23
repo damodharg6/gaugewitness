@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from gaugewitness.domain.judge import Settings as JudgeSettings
+from gaugewitness.domain.trust import Face
 
 
 class Site(BaseModel):
@@ -19,8 +20,12 @@ class Site(BaseModel):
     low: float = 0.0
     high: float
     box: tuple[float, float, float, float] | None = None
+    face: list[tuple[float, float]] | None = Field(default=None, min_length=6, max_length=6)  # see `install`
     offset: float = 0.0
     gauge_error: float = Field(gt=0)
+
+    def marked(self) -> Face | None:
+        return Face.of(self.face) if self.face else None
 
     def judge(self) -> JudgeSettings:
         return JudgeSettings(gauge_error=self.gauge_error, offset=self.offset)

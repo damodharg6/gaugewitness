@@ -25,7 +25,11 @@ class Results:
     points: NDArray[np.float32]
 
 
-def run(model: torch.nn.Module, pictures: NDArray[np.uint8], device: torch.device, batch: int = 100) -> Results:
+Marks = tuple[NDArray[np.float32], NDArray[np.float32], NDArray[np.float32]]
+
+
+def marks(model: torch.nn.Module, pictures: NDArray[np.uint8], device: torch.device, batch: int = 100) -> Marks:
+    """What the network says about each picture: seven points, how sure it is of each, and its second opinion."""
     points, spreads, guesses = [], [], []
     with torch.no_grad():
         for i in range(0, len(pictures), batch):
@@ -34,7 +38,11 @@ def run(model: torch.nn.Module, pictures: NDArray[np.uint8], device: torch.devic
             points.append(out.points.cpu().numpy())
             spreads.append(out.spread.cpu().numpy())
             guesses.append(out.guess.cpu().numpy())
-    marked, doubt = np.concatenate(points), np.concatenate(spreads)
+    return np.concatenate(points), np.concatenate(spreads), np.concatenate(guesses)
+
+
+def run(model: torch.nn.Module, pictures: NDArray[np.uint8], device: torch.device, batch: int = 100) -> Results:
+    marked, doubt, guesses = marks(model, pictures, device, batch)
     value, spread = np.full(len(marked), NOT_READ), np.full(len(marked), NOT_READ)
     for i, (rows, sigma) in enumerate(zip(marked.tolist(), doubt.tolist(), strict=True)):
         try:
@@ -42,7 +50,7 @@ def run(model: torch.nn.Module, pictures: NDArray[np.uint8], device: torch.devic
             value[i], spread[i] = read_dial(dial), reading_spread(dial, sigma)
         except UnreadableDialError:
             continue
-    return Results(value, spread, np.concatenate(guesses).astype(np.float64), marked)
+    return Results(value, spread, guesses.astype(np.float64), marked)
 
 
 def drawn(name: str, limit: int | None = None) -> tuple[NDArray[np.uint8], Values]:
@@ -58,6 +66,32 @@ def real(split: photos.Split) -> tuple[NDArray[np.uint8], Values, list[photos.Ph
     chosen = [p for p in photos.load() if p.split == split and np.isfinite(p.fraction)]
     cut = [photos.crop(p, p.picture(), photos.straight_view(p))[0] for p in chosen]
     return np.stack(cut), np.array([p.fraction for p in chosen]), chosen
+
+
+def on_marked_scale(chosen: list[photos.Photo], tips: NDArray[np.float32] | None) -> Values:
+    """The reading if a person has marked the needle's centre and both ends of the scale, as for a mounted camera.
+
+    `tips` are the needle tips that the network found. Without them the person's own tip is used: that shows how
+    good a reading from these marks can be at all.
+    """
+    out = np.full(len(chosen), NOT_READ)
+    for i, p in enumerate(chosen):
+        placed = photos.crop(p, np.zeros((4, 4, 3), np.uint8), photos.straight_view(p))[1]
+        pivot, first, last = placed[0], placed[2], placed[6]
+        tip = placed[1] if tips is None else tips[i]
+
+        def turn(point: NDArray[np.float32], pivot: NDArray[np.float32] = pivot) -> float:
+            return float(np.arctan2(point[1] - pivot[1], point[0] - pivot[0]))
+
+        full = 2 * np.pi
+        length = (turn(last) - turn(first)) % full
+        if length < 0.35:
+            length = full  # kitchen scales: the end of the scale is its beginning
+        needle = (turn(tip) - turn(first)) % full
+        if needle > length + (full - length) / 2 or (length == full and needle > 0.98 * full):
+            needle -= full
+        out[i] = needle / length
+    return out
 
 
 def summary(value: Values, truth: Values) -> dict[str, float]:
@@ -119,12 +153,18 @@ def main() -> None:
             "real_moved": summary(np.zeros(moved.sum()), truth[moved]),
         },
         "always_middle": {"real": summary(np.full_like(truth, 0.5), truth)},
+        # The best that any reader could reach with these photos: a person marked all points
+        "marked_by_a_person": {
+            "real": summary(on_marked_scale(chosen, None), truth),
+            "real_moved": summary(on_marked_scale(chosen, None)[moved], truth[moved]),
+        },
         "models": {},
     }
     for name in args.names:
         model = load(name, device)
         a, b = run(model, flat, device), run(model, seen, device)
         facts = json.loads((paths.RUNS / "reader" / name / "training.json").read_text())
+        marked = on_marked_scale(chosen, b.points[:, 1])
         out["models"][name] = {
             "backbone": facts["backbone"],
             "parameters": facts["parameters"],
@@ -135,6 +175,8 @@ def main() -> None:
             "drawn": summary(a.value, flat_truth),
             "real": summary(b.value, truth),
             "real_moved": summary(b.value[moved], truth[moved]),
+            "real_marked_scale": summary(marked, truth),
+            "real_marked_scale_moved": summary(marked[moved], truth[moved]),
             "real_guess": summary(b.guess, truth),
             "real_trusted": trusted_curve(b, truth),
             "drawn_trusted": trusted_curve(a, flat_truth),

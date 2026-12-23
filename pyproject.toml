@@ -30,6 +30,7 @@ select = ["E", "F", "I", "B", "UP", "S", "ANN", "RUF", "SIM", "PT"]
 "{ml,plant}/**" = ["S311"]
 
 [tool.mypy]
+files = ["runtime", "plant", "ml", "scripts"]
 strict = true
 python_version = "3.13"
 

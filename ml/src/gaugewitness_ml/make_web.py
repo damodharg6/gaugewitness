@@ -13,6 +13,7 @@ from gaugewitness.adapters.advice import load_passages
 from gaugewitness.domain.geometry import from_rows, read_dial, reading_spread
 from gaugewitness.domain.judge import Judge, Look, Settings, Verdict
 from gaugewitness.domain.report import HEADLINES, Facts, what_happened
+from gaugewitness.domain.trust import Face, settle
 from gaugewitness.domain.words import WordSearch, words
 from gaugewitness_plant.dials import FixedCamera, draw_dial
 from gaugewitness_plant.story import Story
@@ -26,7 +27,7 @@ LIVE = paths.CODE / "web" / "public" / "live"
 VECTORS = paths.CODE / "web" / "src" / "core" / "vectors.json"
 SIZE = 560
 WALL = (126, 158, 138)
-VIEWS = (
+VIEWS: tuple[dict[str, Any], ...] = (
     {"id": "clean", "name": "Clean glass, from the front", "seed": 386, "tilt": 0.12, "hard": 0.0, "noise": 3},
     {"id": "side", "name": "Seen from the side", "seed": 357, "tilt": 0.75, "hard": 0.1, "noise": 5},
     {"id": "dirty", "name": "Dirty glass", "seed": 386, "tilt": 0.3, "hard": 0.75, "noise": 9},
@@ -85,6 +86,28 @@ def _dials(dice: np.random.Generator) -> list[dict[str, Any]]:
             {"points": points, "spread": spread, "value": read_dial(dial), "sigma": reading_spread(dial, spread)}
         )
     return out
+
+
+def _marked(dice: np.random.Generator) -> dict[str, Any]:
+    """One mounted camera: the marks of the installation, then readings, also from a camera that was moved."""
+    clean = draw_dial(np.random.default_rng((5, 3))).points.astype(float)
+    installs = [(clean + dice.normal(0, 0.004, clean.shape)).round(6).tolist() for _ in range(9)]
+    face = Face.learn(installs)
+    looks: list[dict[str, Any]] = []
+    for i in range(24):
+        rows = clean + dice.normal(0, 0.006, clean.shape)
+        turn = dice.uniform(0, 2 * np.pi)
+        rows[1] = clean[0] + 0.3 * np.array([np.cos(turn), np.sin(turn)])
+        rows += (i % 6 == 5) * 0.09  # moved
+        points, spread = rows.round(6).tolist(), dice.uniform(0.001, 0.02, 7).round(6).tolist()
+        guess = round(float(dice.uniform(0, 1)), 6)
+        for second in (guess, (settle(points, spread, 0.5, face) or (0.5,))[0]):
+            looks.append(
+                {"points": points, "spread": spread, "guess": second, "read": settle(points, spread, second, face)}
+            )
+    if not any(k["read"] for k in looks) or all(k["read"] for k in looks):
+        raise ValueError("the readings must hold good and refused ones")
+    return {"installs": installs, "face": face.points, "looks": looks}
 
 
 def _judged(dice: np.random.Generator) -> list[dict[str, Any]]:
@@ -157,6 +180,7 @@ def vectors() -> None:
         texts.append({"verdict": verdict.value, "what": what_happened(facts)})
     out = {
         "dials": _dials(dice),
+        "marked": _marked(dice),
         "judged": _judged(dice),
         "lies": _lies(dice),
         "reports": texts,

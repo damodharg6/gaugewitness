@@ -54,15 +54,45 @@ export function readingSpread(points: DialPoints, spread: readonly number[]): nu
 
 const MOST_DOUBT = 0.06;
 const GUESS_ROOM = 0.1;
+const MOST_SHIFT = 0.05;
 
 export interface Trusted {
   fraction: number;
   spread: number;
 }
 
-/** The reading, or null if the picture should not be believed. The same rule as in `services/eye.py`. */
-export function trusted(points: DialPoints, spread: readonly number[], guess: number): Trusted | null {
+export const middle = (values: readonly number[]): number => {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const half = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[half]! : (sorted[half - 1]! + sorted[half]!) / 2;
+};
+
+/** The parts of a gauge that never move: the needle's centre and the five places on the scale. As in `domain/trust.py`. */
+export type Face = readonly Point[];
+const FIXED = [0, 2, 3, 4, 5, 6] as const;
+
+/** The middle of what the network marked in several pictures of the same gauge. */
+export function learnFace(pictures: readonly DialPoints[]): Face {
+  const face = FIXED.map((i): Point => [middle(pictures.map((p) => p[i]![0])), middle(pictures.map((p) => p[i]![1]))]);
+  readDial(withNeedle(face, face[1]!)); // throws if this is not a dial
+  return face;
+}
+
+const withNeedle = (face: Face, tip: Point): DialPoints => [face[0]!, tip, ...face.slice(1)];
+
+/** How far the marks of this picture are from where they belong. */
+const shift = (face: Face, points: DialPoints): number =>
+  middle(face.map((p, i) => Math.hypot(p[0] - points[FIXED[i]!]![0], p[1] - points[FIXED[i]!]![1])));
+
+/** The reading, or null if the picture should not be believed. The same rule as `settle` in `domain/trust.py`. */
+export function trusted(points: DialPoints, spread: readonly number[], guess: number, face?: Face): Trusted | null {
   try {
+    if (face) {
+      if (shift(face, points) > MOST_SHIFT) return null;
+      points = withNeedle(face, points[1]!);
+      spread = [0, spread[1]!, 0, 0, 0, 0, 0];
+    }
     const fraction = readDial(points);
     const sigma = readingSpread(points, spread);
     const doubt = Math.hypot(sigma, Math.max(0, Math.abs(fraction - guess) - GUESS_ROOM));

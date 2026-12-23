@@ -21,6 +21,7 @@ import cv2
 import numpy as np
 import torch
 from gaugewitness.domain.judge import ALARMS, Judge, Look, Settings, Verdict
+from gaugewitness.domain.trust import Face, settle
 from gaugewitness_plant.dials import OUT, FixedCamera
 from gaugewitness_plant.tamper import Lie, ScreenAttack
 from numpy.typing import NDArray
@@ -113,6 +114,29 @@ def _film(job: tuple[Place, Floats, int]) -> NDArray[np.uint8]:
     return np.stack([camera.frame(float(p) / TOP, first + i) for i, p in enumerate(true)])
 
 
+@dataclass(frozen=True, slots=True)
+class Film:
+    """What the reader marked in every second of one film."""
+
+    points: NDArray[np.float64]
+    spread: Floats
+    guess: Floats
+
+    def pressure(self, face: Face | None) -> tuple[Floats, Floats]:
+        """Pressure and spread in bar for every second. NaN where the picture should not be believed."""
+        rows = zip(self.points.tolist(), self.spread.tolist(), self.guess.tolist(), strict=True)
+        read = [settle(p, s, g, face) or (np.nan, np.nan) for p, s, g in rows]
+        out = np.array(read) * TOP
+        late = np.concatenate((out[:LATE], out[:-LATE]))
+        return late[:, 0], late[:, 1]
+
+
+@dataclass(frozen=True, slots=True)
+class Installed:
+    face: Face
+    rules: Settings
+
+
 class Reader:
     """The trained reader, looking at drawn frames. Results are kept, because reading a day takes minutes."""
 
@@ -121,31 +145,32 @@ class Reader:
         self.model = score.load(name, self.device)
         self.name, self.workers = name, workers
 
-    def read(self, place: Place, true: Floats, tag: str) -> tuple[Floats, Floats]:
-        """Pressure and spread in bar for every second. NaN where the reader would not trust itself."""
+    def read(self, place: Place, true: Floats, tag: str) -> Film:
         key = zlib.crc32(np.round(true, 5).tobytes())
         weights = zlib.crc32(b"".join(v.cpu().numpy().tobytes()[:4096] for v in self.model.state_dict().values()))
-        kept = paths.RUNS / "frames" / f"{self.name}-{weights:08x}-{place.seed}-{tag}-{key:08x}.npz"
+        kept = paths.RUNS / "frames" / f"{self.name}-{weights:08x}-{place.seed}-{tag}-{key:08x}-points.npz"
         if not kept.exists():
             kept.parent.mkdir(parents=True, exist_ok=True)
             parts = [(place, true[i : i + 200], i) for i in range(0, len(true), 200)]
-            values, spreads = [], []
+            seen = []
             with mp.Pool(self.workers) as pool:
                 for frames in pool.imap(_film, parts):
                     if frames.shape[1:] != (OUT, OUT, 3):
                         raise ValueError("wrong frame size")
-                    seen = score.run(self.model, frames, self.device)
-                    doubt = np.hypot(seen.spread, np.maximum(0, np.abs(seen.value - seen.guess) - 0.1))
-                    values.append(np.where(doubt < 0.06, seen.value, np.nan) * TOP)
-                    spreads.append(seen.spread * TOP)
-            np.savez(kept, value=np.concatenate(values), spread=np.concatenate(spreads))
+                    seen.append(score.marks(self.model, frames, self.device))
+            points, spread, guess = (np.concatenate(part) for part in zip(*seen, strict=True))
+            np.savez(kept, points=points, spread=spread, guess=guess)
         data = np.load(kept)
-        value, spread = data["value"], data["spread"]
-        return np.concatenate((value[:LATE], value[:-LATE])), np.concatenate((spread[:LATE], spread[:-LATE]))
+        return Film(*(data[k].astype(np.float64) for k in ("points", "spread", "guess")))
+
+    def install(self, place: Place, true: Floats) -> Installed:
+        """What an engineer does once: mark the scale and measure how the gauge and the screen differ."""
+        film = self.read(place, true, "install")
+        face = Face.learn(film.points[::10].tolist())
+        return Installed(face, settings(true, film.pressure(face)[0]))
 
 
 def settings(true: Floats, seen: Floats) -> Settings:
-    """What an engineer measures once at the installation: the offset and how much the two values differ."""
     off = (seen - true)[np.isfinite(seen)]
     if len(off) < INSTALL / 2:
         raise ValueError("the camera cannot read this gauge")
@@ -189,7 +214,7 @@ def main() -> None:
     installs = {}
     for place in PLACES:
         true = calm.column(plant_data.PRESSURE)[40_000 : 40_000 + INSTALL].astype(np.float64)
-        installs[place.name] = settings(true, reader.read(place, true, "install")[0])
+        installs[place.name] = reader.install(place, true)
     limits = plant_only_limits(plant)
     rows: list[dict[str, Any]] = []
     for number, run in enumerate(plan()):
@@ -202,8 +227,9 @@ def main() -> None:
         hit = plant_only(screen, expected, doubt, limits)
         after_plant = next((i - a for i in range(a, b) if hit[i]), None)
         for place in PLACES:
-            seen, spread = reader.read(place, true, f"run{number}")
-            verdicts = watch(installs[place.name], screen, seen, spread, expected, doubt)
+            at = installs[place.name]
+            seen, spread = reader.read(place, true, f"run{number}").pressure(at.face)
+            verdicts = watch(at.rules, screen, seen, spread, expected, doubt)
             when = first(verdicts, a, b)
             named = [v for v in verdicts[a:b] if v in (Verdict.SCREEN_FALSE, Verdict.CAMERA_WRONG)]
             moved = np.abs(true - screen)[a:b]
@@ -262,7 +288,7 @@ def plant_only(screen: Floats, expected: Floats, doubt: Floats, limit: float) ->
 def camera_faults(
     reader: Reader,
     plant: score_plant.Plant,
-    installs: dict[str, Settings],
+    installs: dict[str, Installed],
     recording: plant_data.Recording,
     values: NDArray[np.float32],
 ) -> list[dict[str, Any]]:
@@ -277,8 +303,9 @@ def camera_faults(
             true = recording.column(plant_data.PRESSURE)[low:high].astype(np.float64)
             expected, doubt = score_plant.pressure_guess(plant, values, np.arange(low, high))
             for place in PLACES:
-                seen, spread = reader.read(place, told(Lie.REPLAY, 0.0, true, LEAD, LEAD + 214), f"fault{a}")
-                verdicts = watch(installs[place.name], true, seen, spread, expected, doubt)
+                at, old = installs[place.name], told(Lie.REPLAY, 0.0, true, LEAD, LEAD + 214)
+                seen, spread = reader.read(place, old, f"fault{a}").pressure(at.face)
+                verdicts = watch(at.rules, true, seen, spread, expected, doubt)
                 named = [v for v in verdicts[LEAD : LEAD + 214] if v in (Verdict.SCREEN_FALSE, Verdict.CAMERA_WRONG)]
                 rows.append(
                     {
@@ -292,7 +319,7 @@ def camera_faults(
 
 
 def normal_hours(
-    reader: Reader, plant: score_plant.Plant, installs: dict[str, Settings], hours: float
+    reader: Reader, plant: score_plant.Plant, installs: dict[str, Installed], hours: float
 ) -> list[dict[str, Any]]:
     """Normal running, a different piece of it for each camera. Any alarm here is a false one."""
     calm = plant_data.load("train4")
@@ -303,10 +330,11 @@ def normal_hours(
         high = low + int(hours * 3600)
         true = calm.column(plant_data.PRESSURE)[low:high].astype(np.float64)
         expected, doubt = score_plant.pressure_guess(plant, values, np.arange(low, high))
-        seen, spread = reader.read(place, true, "normal")
-        verdicts = watch(installs[place.name], true, seen, spread, expected, doubt)
+        at = installs[place.name]
+        seen, spread = reader.read(place, true, "normal").pressure(at.face)
+        verdicts = watch(at.rules, true, seen, spread, expected, doubt)
         alarms = sum(v in ALARMS and (i == 0 or verdicts[i - 1] not in ALARMS) for i, v in enumerate(verdicts))
-        off = np.abs(seen - installs[place.name].offset - true)
+        off = np.abs(seen - at.rules.offset - true)
         rows.append(
             {
                 "place": place.name,
@@ -315,7 +343,7 @@ def normal_hours(
                 "read_share": round(float(np.isfinite(seen).mean()), 4),
                 "median_error_bar": round(float(np.nanmedian(off)), 4),
                 "p95_error_bar": round(float(np.nanquantile(off, 0.95)), 4),
-                "offset_bar": round(installs[place.name].offset, 4),
+                "offset_bar": round(at.rules.offset, 4),
             }
         )
         print(rows[-1], flush=True)

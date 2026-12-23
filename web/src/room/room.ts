@@ -1,7 +1,7 @@
 // The control room without its looks: once a second it plays the plant, lets the network read the gauge,
 // asks the plant model, and lets the judge decide. The page only shows `snapshot`.
 
-import { trusted } from "../core/geometry";
+import { learnFace, middle, trusted, type Face } from "../core/geometry";
 import { isAlarm, Judge, type Settings, type Verdict } from "../core/judge";
 import { firstBroken, following, type Entry } from "../core/ledger";
 import type { Facts, Serious } from "../core/report";
@@ -73,6 +73,7 @@ export class Room {
   private plant: Plant;
   private judge: Judge;
   private settings: Settings = { gaugeError: SMALLEST_ERROR, offset: 0 };
+  private face: Face | undefined;
   private past: Float32Array[];
   private last: ImageData | null = null;
   private listeners = new Set<() => void>();
@@ -106,17 +107,20 @@ export class Room {
     for (const listener of this.listeners) listener();
   }
 
-  /** What a technician does once: compare camera and screen while all is well, and write down the difference. */
+  /** What a technician does once: mark the scale, compare camera and screen while all is well, note the difference. */
   private async install(): Promise<void> {
     const rows = this.plant.history(120).filter((_, i) => i % 10 === 0).slice(-INSTALL_PICTURES);
-    const off: number[] = [];
+    const looks: { seen: Seen; real: number }[] = [];
     for (const [i, row] of rows.entries()) {
       const real = row[this.plant.watched]!;
-      const seen = await this.reader.see(this.camera.take(real / TOP, { second: -i - 1, covered: false }));
-      const read = trusted(seen.points, seen.spread, seen.guess);
+      looks.push({ seen: await this.reader.see(this.camera.take(real / TOP, { second: -i - 1, covered: false })), real });
+    }
+    this.face = learnFace(looks.map((l) => l.seen.points));
+    const off: number[] = [];
+    for (const { seen, real } of looks) {
+      const read = trusted(seen.points, seen.spread, seen.guess, this.face);
       if (read) off.push(read.fraction * TOP - real);
     }
-    const middle = (values: number[]) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
     const offset = middle(off);
     this.settings = { offset, gaugeError: Math.max(SMALLEST_ERROR, 1.4826 * middle(off.map((v) => Math.abs(v - offset)))) };
   }
@@ -162,7 +166,7 @@ export class Room {
     this.past = [...this.past, now.screen].slice(-this.model.window);
     const seen = await this.reader.see(picture);
     const expected = await this.model.expect(this.past);
-    const read = trusted(seen.points, seen.spread, seen.guess);
+    const read = trusted(seen.points, seen.spread, seen.guess, this.face);
     const screen = now.screen[this.plant.watched]!;
     const opinion = this.judge.look({
       screen, camera: read && read.fraction * TOP, cameraSigma: read ? read.spread * TOP : 0,

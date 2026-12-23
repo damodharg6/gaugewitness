@@ -13,7 +13,7 @@ from gaugewitness.ports import Expected, Picture, Seen
 from gaugewitness.services.bench import Bench
 from gaugewitness.services.config import Site
 from gaugewitness.services.desk import Desk, build
-from gaugewitness.services.eye import Eye, trusted
+from gaugewitness.services.eye import Eye
 from gaugewitness.services.tap import Tap
 from numpy.typing import NDArray
 from PIL import Image
@@ -83,11 +83,13 @@ def test_the_eye_turns_a_picture_into_a_value() -> None:
     assert Gauge.unpack(message.pack()) == message
 
 
-def test_the_eye_refuses_doubtful_pictures() -> None:
-    assert trusted(Seen(_dial(0.6), SURE, 0.6)) is not None
-    assert trusted(Seen(_dial(0.6), [0.08] * 7, 0.6)) is None  # unsure about the points
-    assert trusted(Seen(_dial(0.6), SURE, 0.2)) is None  # the second opinion disagrees
-    assert trusted(Seen([[0.5, 0.5]] * 7, SURE, 0.6)) is None  # not a gauge
+def test_the_eye_uses_the_marks_of_the_installation() -> None:
+    marked = SITE.model_copy(update={"face": [(x + 0.2, y) for x, y in [_dial(0)[0], *_dial(0)[2:]]]})
+
+    async def run() -> Gauge:
+        return await Eye(_Camera(_jpeg()), _Reader(Seen(_dial(0.6), SURE, 0.6)), MemoryBus(), marked).look(7)
+
+    assert asyncio.run(run()).value is None  # the gauge is not where the camera was mounted for
 
 
 def test_a_dead_camera_gives_an_empty_reading_and_no_crash() -> None:

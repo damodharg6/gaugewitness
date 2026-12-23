@@ -1,0 +1,69 @@
+{
+ "reader": {
+  "model": "vit-tiny",
+  "drawn": {
+   "torch": {
+    "pictures": 200,
+    "median": 0.0036,
+    "p90": 0.0126,
+    "within_1": 0.81,
+    "within_2": 0.945,
+    "within_5": 0.985
+   },
+   "reader": {
+    "pictures": 200,
+    "median": 0.0036,
+    "p90": 0.0126,
+    "within_1": 0.81,
+    "within_2": 0.945,
+    "within_5": 0.985,
+    "largest_change": 0.0,
+    "median_change": 0.0
+   },
+   "reader-web": {
+    "pictures": 200,
+    "median": 0.0042,
+    "p90": 0.0139,
+    "within_1": 0.835,
+    "within_2": 0.955,
+    "within_5": 0.985,
+    "largest_change": 0.0186,
+    "median_change": 0.00101
+   }
+  },
+  "real": {
+   "torch": {
+    "pictures": 143,
+    "median": 0.0371,
+    "p90": 0.9756,
+    "within_1": 0.2657,
+    "within_2": 0.3846,
+    "within_5": 0.5455
+   },
+   "reader": {
+    "pictures": 143,
+    "median": 0.0371,
+    "p90": 0.9756,
+    "within_1": 0.2657,
+    "within_2": 0.3846,
+    "within_5": 0.5455,
+    "largest_change": 0.0,
+    "median_change": 0.0
+   },
+   "reader-web": {
+    "pictures": 143,
+    "median": 0.039,
+    "p90": 0.9877,
+    "within_1": 0.2657,
+    "within_2": 0.3916,
+    "within_5": 0.5524,
+    "largest_change": 0.3983,
+    "median_change": 0.00393
+   }
+  },
+  "megabytes": {
+   "reader": 24.9,
+   "reader-web": 8.8
+  }
+ }
+}

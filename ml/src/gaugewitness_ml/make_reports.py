@@ -3,7 +3,7 @@ is refused.
 
 The website cannot run a language model. So the model writes beforehand about an example alarm, the usual checks
 are made, and the example's numbers are replaced by gaps that the visitor's own measurements fill. A text that
-says which value is higher is refused as well, because that can differ from one alarm to the next.
+says which value is higher is refused as well, because that differs from alarm to alarm.
 
     python -m gaugewitness_ml.make_reports --url http://127.0.0.1:11436 --model qwen3:4b-instruct
 """
@@ -58,7 +58,9 @@ async def for_website(reporter: Reporter, name: str) -> dict[str, Any]:
             # The steps are good; only the sentence about the numbers goes back to the fixed rules
             report = replace(report, what=plain_report(facts, report.sources).what)
         out[verdict.value] = prepared(report, name, "1.12" if verdict is Verdict.CAMERA_WRONG else "1.51")
-        print(verdict.value, json.dumps(out[verdict.value]["steps"], indent=1), out[verdict.value]["what"], flush=True)
+        print(
+            verdict.value, json.dumps(out[verdict.value]["steps"], indent=1), out[verdict.value]["what"], flush=True
+        )
     return out
 
 
