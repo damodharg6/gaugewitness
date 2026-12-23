@@ -135,7 +135,9 @@ def main() -> None:
     tricks = {**LIES, **FAULTS} if everything else {"freeze": LIES["freeze"]}
     results = {kind: trick(kind, name) for kind, name in tricks.items()}
 
-    opened = next(e for e in get(f"{DESK}/api/ledger?count=100") if e["body"]["event"] == "opened")
+    if everything:
+        (ROOT / "ml" / "results" / "e2e.json").write_text(json.dumps(results, indent=1) + "\n")
+    opened = next(e for e in get(f"{DESK}/api/ledger?count=500") if e["body"]["event"] == "opened")
     status, picture = call(f"{DESK}/api/evidence/{opened['body']['picture']}")
     check("the picture of the alarm is kept", status == 200 and picture[:2] == b"\xff\xd8", f"{len(picture)} bytes")
     check("the log is whole", get(f"{DESK}/api/ledger/check")["whole"])
@@ -143,8 +145,6 @@ def main() -> None:
     answer = {"by": "somebody", "note": "All fine here"}
     check("nobody answers without a token", call(f"{DESK}/api/incidents/{number}/answer", "POST", answer)[0] == 401)
     separated()
-    if everything:
-        (ROOT / "ml" / "results" / "e2e.json").write_text(json.dumps(results, indent=1) + "\n")
     print("everything works")
 
 

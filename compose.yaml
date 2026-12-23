@@ -28,7 +28,7 @@ services:
       dockerfile: deploy/Dockerfile
       target: plant
       args: {PACKAGE: gaugewitness-plant, EXTRA: simulator}
-    networks: [plant, camera, outside]  # the simulated plant plays both, the control system and the camera
+    networks: [plant, camera, buttons]  # the simulated plant plays both, the control system and the camera
     ports: ["127.0.0.1:8031:8031"]  # only to press the attack buttons
     mem_limit: 300m
     healthcheck: &web-check
@@ -122,6 +122,7 @@ networks:
   camera: {internal: true}
   plant: {internal: true}
   witness: {internal: true}
-  outside: {}
+  outside: {}  # the desk: its website, and a language model if there is one
+  buttons: {}  # only the simulated plant. With `outside`, the desk could reach the plant
 
 volumes: {nats: {}, postgres: {}, prometheus: {}}
