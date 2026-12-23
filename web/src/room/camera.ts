@@ -85,11 +85,22 @@ export function paint(ctx: CanvasRenderingContext2D, view: View, fraction: numbe
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-/** A cloth or a hand in front of the lens. */
+/** A cloth in front of the lens: some light comes through, but no shape. Drawing it tiny and large again also works in
+ * browsers without canvas filters. */
 export function cover(ctx: CanvasRenderingContext2D): void {
   const { width, height } = ctx.canvas;
-  ctx.fillStyle = "rgb(24 27 25 / 0.96)";
+  const tiny = document.createElement("canvas");
+  tiny.width = tiny.height = 3;
+  const cloth = tiny.getContext("2d")!;
+  cloth.imageSmoothingQuality = "high";
+  cloth.drawImage(ctx.canvas, 0, 0, 3, 3);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(tiny, 0, 0, width, height);
+  ctx.fillStyle = "rgb(16 18 17 / 88%)";
   ctx.fillRect(0, 0, width, height);
+  ctx.restore();
 }
 
 /** Every picture of a real camera has other noise. A picture that is exactly the same twice is a recording. */

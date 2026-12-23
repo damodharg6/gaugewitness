@@ -21,7 +21,7 @@ DESK, PLANT = "http://127.0.0.1:8030", "http://127.0.0.1:8031"
 CALM = {"agree", "watch"}
 # What must be named, and which names are also acceptable on the way there
 LIES = {kind: "screen_false" for kind in ("freeze", "replay", "shift", "drift", "scale")}
-FAULTS = {"old_film": "camera_wrong", "still": "camera_wrong", "covered": "blind"}
+FAULTS = {"old_film": "camera_wrong", "still": "blind", "covered": "blind"}
 
 
 def call(url: str, method: str = "GET", body: dict[str, Any] | None = None) -> tuple[int, bytes]:
