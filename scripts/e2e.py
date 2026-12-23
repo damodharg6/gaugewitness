@@ -121,7 +121,8 @@ def separated() -> None:
             [*compose, "exec", "-T", service, "python", "-c", code], cwd=ROOT, capture_output=True, check=False
         )
         reached = done.returncode == 0
-        if not reached and b"Error" not in done.stderr:
+        # A refused connection or an unknown name ends in a Python error. Anything else means that nobody was asked
+        if not reached and b"Traceback" not in done.stderr:
             check(f"{service} can be asked", False, done.stderr[-200:])
         check(f"{service} {'reaches' if allowed else 'cannot reach'} {host}:{port}", reached == allowed)
 
