@@ -74,9 +74,9 @@ export function Results() {
               {reader.readers.map((r) => (
                 <tr key={r.title} className="border-b border-line">
                   <th scope="row" className="py-2 pr-4 text-left font-normal">{r.title}</th>
-                  <td className="py-2 pr-4 text-right font-mono">{share(r.drawn, 2)}</td>
-                  <td className="py-2 pr-4 text-right font-mono">{share(r.marked)}</td>
-                  <td className="py-2 text-right font-mono">{share(r.alone)}</td>
+                  <td className="py-2 pr-4 text-right tabular-nums">{share(r.drawn, 2)}</td>
+                  <td className="py-2 pr-4 text-right tabular-nums">{share(r.marked)}</td>
+                  <td className="py-2 text-right tabular-nums">{share(r.alone)}</td>
                 </tr>
               ))}
             </tbody>
