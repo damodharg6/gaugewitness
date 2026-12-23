@@ -53,7 +53,9 @@ def middle(values: Iterable[float]) -> str:
 def readers(data: dict[str, Any]) -> dict[str, str]:
     lines = []
     for name, title in READERS.items():
-        m = data["models"][name]
+        m = data["models"].get(name)
+        if m is None:
+            continue
         cells = (
             f"{m['parameters'] / 1e6:.1f}",
             bare(m["drawn"]["median"], 2),
