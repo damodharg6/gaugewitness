@@ -69,9 +69,7 @@ def main() -> None:
         day = days[int(pick.choice(len(days), p=lengths / lengths.sum()))]
         ends = torch.randint(WINDOW, len(day), (args.batch,), device=device)
         past, now = windows(day, ends)
-        share = (
-            torch.rand(args.batch, 1, device=device) * 0.35 + 0.02
-        )  # sometimes one family, sometimes a third
+        share = torch.rand(args.batch, 1, device=device) * 0.35 + 0.02  # sometimes one family, sometimes a third
         chosen = (torch.rand(args.batch, len(groups), device=device) < share).float()
         chosen[torch.arange(args.batch), torch.randint(len(groups), (args.batch,), device=device)] = 1
         chosen[: args.batch // 6, family] = 1  # the pressure matters most, so practise it more often

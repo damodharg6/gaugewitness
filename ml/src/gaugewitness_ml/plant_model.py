@@ -51,9 +51,7 @@ class PlantModel(nn.Module):
         layer = nn.TransformerEncoderLayer(
             width, heads, width * 3, dropout=0.05, activation="gelu", batch_first=True, norm_first=True
         )
-        self.layers = nn.TransformerEncoder(
-            layer, layers, norm=nn.LayerNorm(width), enable_nested_tensor=False
-        )
+        self.layers = nn.TransformerEncoder(layer, layers, norm=nn.LayerNorm(width), enable_nested_tensor=False)
         self.answer = nn.Linear(width, 2)
 
     def forward(self, past: Tensor, hidden: Tensor) -> tuple[Tensor, Tensor]:

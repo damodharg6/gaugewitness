@@ -47,14 +47,10 @@ class GaugeReader(nn.Module):
         plan = BACKBONES[backbone]
         self.transformer = plan.transformer
         extra = (
-            {"img_size": 224, "num_classes": 0}
-            if plan.transformer
-            else {"features_only": True, "out_indices": (3,)}
+            {"img_size": 224, "num_classes": 0} if plan.transformer else {"features_only": True, "out_indices": (3,)}
         )
         self.backbone = timm.create_model(plan.name, pretrained=pretrained, **extra)
-        channels = (
-            self.backbone.num_features if plan.transformer else self.backbone.feature_info.channels()[-1]
-        )
+        channels = self.backbone.num_features if plan.transformer else self.backbone.feature_info.channels()[-1]
         self.first = getattr(self.backbone, "num_prefix_tokens", 0)
         self.enlarge = nn.Sequential(
             nn.Conv2d(channels, width, 1),

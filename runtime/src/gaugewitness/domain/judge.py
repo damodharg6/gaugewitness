@@ -138,11 +138,7 @@ class Judge:
         if self._belief <= -self._set.belief_limit:
             return Verdict.CAMERA_WRONG
         # An alarm that already named one side keeps the name; later doubt does not take it back
-        return (
-            self._verdict
-            if self._verdict in (Verdict.SCREEN_FALSE, Verdict.CAMERA_WRONG)
-            else Verdict.UNCLEAR
-        )
+        return self._verdict if self._verdict in (Verdict.SCREEN_FALSE, Verdict.CAMERA_WRONG) else Verdict.UNCLEAR
 
     def _opinion(self, difference: float, before: Verdict) -> Opinion:
         return Opinion(

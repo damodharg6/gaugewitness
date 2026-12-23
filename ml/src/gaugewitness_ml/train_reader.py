@@ -57,9 +57,7 @@ class Batches:
         self.weight = weight / weight.sum()
 
     def next(self) -> tuple[Tensor, Tensor, Tensor]:
-        pictures, points, fraction = self.drawn.take(
-            self.rng.integers(len(self.drawn), size=BATCH - self.real)
-        )
+        pictures, points, fraction = self.drawn.take(self.rng.integers(len(self.drawn), size=BATCH - self.real))
         if self.real:
             chosen = self.rng.choice(len(self.photos), self.real, p=self.weight)
             cut = [
@@ -68,9 +66,7 @@ class Batches:
             ]
             pictures = np.concatenate((pictures, np.stack([c[0] for c in cut])))
             points = np.concatenate((points, np.stack([c[1] for c in cut])))
-            fraction = np.concatenate(
-                (fraction, np.array([self.photos[i].fraction for i in chosen], np.float32))
-            )
+            fraction = np.concatenate((fraction, np.array([self.photos[i].fraction for i in chosen], np.float32)))
         return (
             torch.from_numpy(pictures),
             torch.from_numpy(points),
@@ -95,9 +91,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("backbone", choices=BACKBONES)
     parser.add_argument("--steps", type=int, default=3500)
-    parser.add_argument(
-        "--real", type=int, default=REAL, help="real photos in each batch of 64; 0 = drawings only"
-    )
+    parser.add_argument("--real", type=int, default=REAL, help="real photos in each batch of 64; 0 = drawings only")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--name", default="")
     args = parser.parse_args()
@@ -148,9 +142,7 @@ def main() -> None:
                 sums = {}
                 if (step + 1) % 500 == 0 or step + 1 == args.steps:
                     line.update(mean_reading_error(smooth, device))
-                    torch.save(
-                        {"backbone": args.backbone, "model": smooth.state_dict()}, folder / "model.ckpt"
-                    )
+                    torch.save({"backbone": args.backbone, "model": smooth.state_dict()}, folder / "model.ckpt")
                 log.append(line)
                 print(json.dumps(line), flush=True)
     facts = {

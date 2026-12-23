@@ -95,9 +95,7 @@ def crop(photo: Photo, picture: Image8, view: NDArray[np.float64]) -> tuple[Imag
     shrink = 1 / max(1e-6, float(np.sqrt(abs(np.linalg.det(view[:2, :2])))))
     if shrink > 1.6:
         picture = np.asarray(cv2.GaussianBlur(picture, (0, 0), 0.32 * shrink), np.uint8)
-    small = cv2.warpPerspective(
-        picture, view, (OUT, OUT), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE
-    )
+    small = cv2.warpPerspective(picture, view, (OUT, OUT), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     placed = np.column_stack((photo.points, np.ones(7))) @ view.T
     return np.asarray(small, np.uint8), ((placed[:, :2] / placed[:, 2:]) / OUT).astype(np.float32)
 

@@ -1,5 +1,4 @@
 import numpy as np
-
 from gaugewitness.domain.geometry import from_rows, read_dial
 from gaugewitness_plant.dials import OUT, FixedCamera, draw_dial
 

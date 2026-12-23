@@ -1,0 +1,30 @@
+import pytest
+from gaugewitness_plant.tamper import Lie, ScreenAttack
+
+CALM = [1.0, 1.02, 0.98] * 60
+
+
+def test_a_frozen_screen_stays_near_the_last_calm_value() -> None:
+    lie = ScreenAttack.begin(Lie.FREEZE, CALM)
+    shown = [lie.show(1.0 + 0.01 * i, i) for i in range(120)]
+    assert max(shown) - min(shown) == pytest.approx(0.04)
+    assert abs(sum(shown) / len(shown) - CALM[-1]) < 0.001
+
+
+def test_a_replay_shows_the_calm_minutes_again() -> None:
+    lie = ScreenAttack.begin(Lie.REPLAY, CALM)
+    assert [lie.show(9.9, i) for i in range(170)] == CALM[-170:]
+    assert lie.show(9.9, 170) == CALM[-170]
+
+
+@pytest.mark.parametrize(
+    ("kind", "amount", "since", "shown"),
+    [(Lie.SHIFT, -0.3, 5, 1.2), (Lie.DRIFT, 0.1, 120, 1.7), (Lie.SCALE, 0.8, 1, 1.2)],
+)
+def test_simple_lies(kind: Lie, amount: float, since: int, shown: float) -> None:
+    assert ScreenAttack.begin(kind, CALM, amount).show(1.5, since) == pytest.approx(shown)
+
+
+def test_an_attacker_without_a_past_cannot_begin() -> None:
+    with pytest.raises(ValueError, match="see some values"):
+        ScreenAttack.begin(Lie.FREEZE, [1.0])

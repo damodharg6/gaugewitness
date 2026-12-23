@@ -14,7 +14,6 @@ import argparse
 import json
 import multiprocessing as mp
 import zlib
-from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -23,6 +22,7 @@ import numpy as np
 import torch
 from gaugewitness.domain.judge import ALARMS, Judge, Look, Settings, Verdict
 from gaugewitness_plant.dials import OUT, FixedCamera
+from gaugewitness_plant.tamper import Lie, ScreenAttack
 from numpy.typing import NDArray
 
 from gaugewitness_ml import paths, plant_data, score, score_plant
@@ -60,53 +60,16 @@ class Run:
     recording: str
     start: int  # first second of the attack inside the recording
     length: int
-    lie: Callable[[Floats, int, int], Floats]  # true values, start, end -> what the screen shows
+    lie: Lie
+    amount: float = 0.0
 
 
-def freeze(true: Floats, a: int, b: int) -> Floats:
-    """The HAI team's own way: keep showing the value from before the attack, with its usual small noise."""
+def told(kind: Lie, amount: float, true: Floats, a: int, b: int) -> Floats:
+    """What the screen shows if somebody lies about it from second `a` to second `b`."""
+    lie = ScreenAttack.begin(kind, true[:a].tolist(), amount)
     out = true.copy()
-    before = true[a - 60 : a]
-    out[a:b] = true[a - 1] + np.resize(before - before.mean(), b - a)
+    out[a:b] = [lie.show(float(true[i]), i - a) for i in range(a, b)]
     return out
-
-
-def replay(true: Floats, a: int, b: int) -> Floats:
-    """Show the last calm minutes again."""
-    out = true.copy()
-    out[a:b] = np.resize(true[a - 170 : a], b - a)
-    return out
-
-
-def shift(by: float) -> Callable[[Floats, int, int], Floats]:
-    def lie(true: Floats, a: int, b: int) -> Floats:
-        out = true.copy()
-        out[a:b] += by
-        return out
-
-    return lie
-
-
-def drift(per_minute: float) -> Callable[[Floats, int, int], Floats]:
-    def lie(true: Floats, a: int, b: int) -> Floats:
-        out = true.copy()
-        out[a:b] += per_minute * np.arange(b - a) / 60
-        return out
-
-    return lie
-
-
-def scale(by: float) -> Callable[[Floats, int, int], Floats]:
-    def lie(true: Floats, a: int, b: int) -> Floats:
-        out = true.copy()
-        out[a:b] *= by
-        return out
-
-    return lie
-
-
-def honest(true: Floats, a: int, b: int) -> Floats:
-    return true.copy()
 
 
 # Attacks in HAI 23.05 on the pressure loop that did not hide the pressure (from the official attack list)
@@ -123,26 +86,23 @@ def plan() -> list[Run]:
         ends = {a: b for a, b in plant_data.attacks(recording)}
         for start in starts:
             a = recording.times.index(start)
-            for how, lie in (("freeze", freeze), ("replay", replay)):
-                runs.append(Run(f"{how} during a real attack", "hidden", name, a, ends[a] - a, lie))
+            for lie in (Lie.FREEZE, Lie.REPLAY):
+                runs.append(Run(f"{lie} during a real attack", "hidden", name, a, ends[a] - a, lie))
     recording = plant_data.load("test2")
     calm = np.ones(len(recording.values), bool)
     for a, b in plant_data.attacks(recording):
         calm[max(0, a - 900) : b + 1500] = False
     dice = np.random.default_rng(11)
-    options = [
-        i for i in range(1000, len(calm) - 1000) if calm[i - LEAD - INSTALL] and calm[i : i + 700].all()
-    ]
+    options = [i for i in range(1000, len(calm) - 1000) if calm[i - LEAD - INSTALL] and calm[i : i + 700].all()]
     lies = (
-        ("shift 0.3 bar", shift(-0.3)),
-        ("shift 0.15 bar", shift(0.15)),
-        ("drift 0.05 bar a minute", drift(0.05)),
-        ("scale 80 %", scale(0.8)),
+        ("shift by -0.3 bar", Lie.SHIFT, -0.3),
+        ("shift by 0.15 bar", Lie.SHIFT, 0.15),
+        ("drift of 0.05 bar a minute", Lie.DRIFT, 0.05),
+        ("scale to 80 %", Lie.SCALE, 0.8),
     )
-    for name, lie in lies:
-        runs += [
-            Run(name, "forged", "test2", int(i), 480, lie) for i in dice.choice(options, 7, replace=False)
-        ]
+    for name, lie, amount in lies:
+        chosen = dice.choice(options, 7, replace=False)
+        runs += [Run(name, "forged", "test2", int(i), 480, lie, amount) for i in chosen]
     return runs
 
 
@@ -164,9 +124,7 @@ class Reader:
     def read(self, place: Place, true: Floats, tag: str) -> tuple[Floats, Floats]:
         """Pressure and spread in bar for every second. NaN where the reader would not trust itself."""
         key = zlib.crc32(np.round(true, 5).tobytes())
-        weights = zlib.crc32(
-            b"".join(v.cpu().numpy().tobytes()[:4096] for v in self.model.state_dict().values())
-        )
+        weights = zlib.crc32(b"".join(v.cpu().numpy().tobytes()[:4096] for v in self.model.state_dict().values()))
         kept = paths.RUNS / "frames" / f"{self.name}-{weights:08x}-{place.seed}-{tag}-{key:08x}.npz"
         if not kept.exists():
             kept.parent.mkdir(parents=True, exist_ok=True)
@@ -207,11 +165,7 @@ def watch(
     judge = Judge(rules)
     out = []
     for i in range(len(screen)):
-        plant = (
-            (float(expected[i]), float(doubt[i]))
-            if expected is not None and doubt is not None
-            else (None, 1.0)
-        )
+        plant = (float(expected[i]), float(doubt[i])) if expected is not None and doubt is not None else (None, 1.0)
         camera = float(seen[i]) if np.isfinite(seen[i]) else None
         look = Look(float(screen[i]), camera, float(spread[i]) if camera is not None else 0.0, *plant)
         out.append(judge.look(look).verdict)
@@ -243,7 +197,7 @@ def main() -> None:
         low, high = run.start - LEAD, run.start + run.length + TAIL
         true = recording.column(plant_data.PRESSURE)[low:high].astype(np.float64)
         a, b = LEAD, LEAD + run.length
-        screen = run.lie(true, a, b)
+        screen = told(run.lie, run.amount, true, a, b)
         expected, doubt = score_plant.pressure_guess(plant, standard[run.recording], np.arange(low, high))
         hit = plant_only(screen, expected, doubt, limits)
         after_plant = next((i - a for i in range(a, b) if hit[i]), None)
@@ -323,13 +277,9 @@ def camera_faults(
             true = recording.column(plant_data.PRESSURE)[low:high].astype(np.float64)
             expected, doubt = score_plant.pressure_guess(plant, values, np.arange(low, high))
             for place in PLACES:
-                seen, spread = reader.read(place, replay(true, LEAD, LEAD + 214), f"fault{a}")
+                seen, spread = reader.read(place, told(Lie.REPLAY, 0.0, true, LEAD, LEAD + 214), f"fault{a}")
                 verdicts = watch(installs[place.name], true, seen, spread, expected, doubt)
-                named = [
-                    v
-                    for v in verdicts[LEAD : LEAD + 214]
-                    if v in (Verdict.SCREEN_FALSE, Verdict.CAMERA_WRONG)
-                ]
+                named = [v for v in verdicts[LEAD : LEAD + 214] if v in (Verdict.SCREEN_FALSE, Verdict.CAMERA_WRONG)]
                 rows.append(
                     {
                         "name": "old film of the gauge",
@@ -355,9 +305,7 @@ def normal_hours(
         expected, doubt = score_plant.pressure_guess(plant, values, np.arange(low, high))
         seen, spread = reader.read(place, true, "normal")
         verdicts = watch(installs[place.name], true, seen, spread, expected, doubt)
-        alarms = sum(
-            v in ALARMS and (i == 0 or verdicts[i - 1] not in ALARMS) for i, v in enumerate(verdicts)
-        )
+        alarms = sum(v in ALARMS and (i == 0 or verdicts[i - 1] not in ALARMS) for i, v in enumerate(verdicts))
         off = np.abs(seen - installs[place.name].offset - true)
         rows.append(
             {

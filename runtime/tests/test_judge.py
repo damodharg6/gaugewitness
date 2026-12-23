@@ -13,8 +13,7 @@ def watch(judge: Judge, looks: list[Look]) -> list[Opinion]:
 def calm(seconds: int, value: float = 1.1, seed: int = 1) -> list[Look]:
     dice = random.Random(seed)
     return [
-        Look(value, value + dice.gauss(0, 0.015), 0.01, value + dice.gauss(0, 0.05), 0.05)
-        for _ in range(seconds)
+        Look(value, value + dice.gauss(0, 0.015), 0.01, value + dice.gauss(0, 0.05), 0.05) for _ in range(seconds)
     ]
 
 
@@ -69,9 +68,7 @@ def test_the_gauge_offset_measured_at_installation_is_taken_off() -> None:
     assert first_alarm(watch(judge, [Look(1.1, 1.3, 0.01, 1.1, 0.05) for _ in range(300)])) is None
 
 
-@pytest.mark.parametrize(
-    "look", [Look(1.1), Look(1.1, 1.1, 0.01, same_picture=True), Look(1.1, float("nan"))]
-)
+@pytest.mark.parametrize("look", [Look(1.1), Look(1.1, 1.1, 0.01, same_picture=True), Look(1.1, float("nan"))])
 def test_a_blind_camera_is_reported(look: Look) -> None:
     opinions = watch(Judge(SETTINGS), [look] * 40)
     assert opinions[28].verdict is Verdict.AGREE

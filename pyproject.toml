@@ -19,7 +19,7 @@ gaugewitness-plant = { workspace = true }
 members = ["runtime", "plant", "ml"]
 
 [tool.ruff]
-line-length = 110
+line-length = 118
 target-version = "py313"
 
 [tool.ruff.lint]
@@ -34,8 +34,12 @@ strict = true
 python_version = "3.13"
 
 [[tool.mypy.overrides]]
-module = ["asyncua.*", "timm.*", "onnxruntime.*", "sklearn.*", "scipy.*", "PIL.*", "onnx.*", "cv2.*", "lightgbm.*", "rank_bm25.*", "tokenizers.*"]
+module = ["asyncua.*", "timm.*", "onnxruntime.*", "sklearn.*", "scipy.*", "PIL.*", "onnx.*", "cv2.*", "lightgbm.*", "rank_bm25.*", "tokenizers.*", "asyncpg.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["asyncua.*"]
+implicit_reexport = true
 
 # The training code works on arrays whose exact types NumPy, OpenCV and PyTorch do not describe well.
 [[tool.mypy.overrides]]

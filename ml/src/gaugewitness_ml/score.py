@@ -25,14 +25,11 @@ class Results:
     points: NDArray[np.float32]
 
 
-def run(model: GaugeReader, pictures: NDArray[np.uint8], device: torch.device, batch: int = 100) -> Results:
+def run(model: torch.nn.Module, pictures: NDArray[np.uint8], device: torch.device, batch: int = 100) -> Results:
     points, spreads, guesses = [], [], []
     with torch.no_grad():
         for i in range(0, len(pictures), batch):
-            seen = (
-                torch.from_numpy(np.asarray(pictures[i : i + batch])).to(device).permute(0, 3, 1, 2).float()
-                / 255
-            )
+            seen = torch.from_numpy(np.asarray(pictures[i : i + batch])).to(device).permute(0, 3, 1, 2).float() / 255
             out = model(seen)
             points.append(out.points.cpu().numpy())
             spreads.append(out.spread.cpu().numpy())

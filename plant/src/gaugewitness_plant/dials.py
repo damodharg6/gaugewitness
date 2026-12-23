@@ -131,9 +131,7 @@ def _style(rng: np.random.Generator) -> _Style:
         if dark
         else ((248, 248, 246), (238, 236, 226), (225, 218, 190), (214, 222, 226), (205, 198, 176)),
     )
-    ink = _pick(
-        rng, ((240, 240, 236), (235, 225, 180)) if dark else ((18, 18, 20), (30, 30, 60), (45, 40, 36))
-    )
+    ink = _pick(rng, ((240, 240, 236), (235, 225, 180)) if dark else ((18, 18, 20), (30, 30, 60), (45, 40, 36)))
     needle = _pick(
         rng,
         ((240, 240, 238), (235, 90, 40), (230, 200, 60))
@@ -168,9 +166,7 @@ def _face(rng: np.random.Generator, picture: Image.Image, s: _Style) -> None:
     draw.ellipse((x - inner, y - inner, x + inner, y + inner), fill=s.face)
 
 
-def _scale(
-    rng: np.random.Generator, picture: Image.Image, s: _Style, fixed: tuple[float, str] | None = None
-) -> None:
+def _scale(rng: np.random.Generator, picture: Image.Image, s: _Style, fixed: tuple[float, str] | None = None) -> None:
     draw = ImageDraw.Draw(picture)
     (x, y), r = s.centre, s.radius
     first = s.middle - s.length / 2
@@ -215,9 +211,7 @@ def _scale(
         for i in range(31):
             angle = first + s.length * i / 30
             tick = r * (0.05 if i % 5 == 0 else 0.025)
-            draw.line(
-                (*_at(s.centre, inner, angle), *_at(s.centre, inner + tick, angle)), fill=other, width=1
-            )
+            draw.line((*_at(s.centre, inner, angle), *_at(s.centre, inner + tick, angle)), fill=other, width=1)
         for i in range(0, 7, 2):
             where = _at(s.centre, inner - r * 0.07, first + s.length * i / 6)
             draw.text(
@@ -253,9 +247,7 @@ def _scale(
         )
 
 
-def _needle_shape(
-    rng: np.random.Generator, s: _Style, angle: float, reach: float
-) -> list[tuple[float, float]]:
+def _needle_shape(rng: np.random.Generator, s: _Style, angle: float, reach: float) -> list[tuple[float, float]]:
     """Outline of a needle. The last corner before the shape turns back is the tip."""
     r = s.radius
     wide, tail = r * rng.uniform(0.018, 0.06), r * rng.choice((0.0, rng.uniform(0.1, 0.35)))
@@ -288,9 +280,7 @@ def _needle_shape(
     return [*shape, off(0, wide if kind != 2 else wide * 0.6), off(-tail, wide * 1.2)]
 
 
-def _needles(
-    rng: np.random.Generator, picture: Image.Image, s: _Style, fraction: float
-) -> tuple[float, float]:
+def _needles(rng: np.random.Generator, picture: Image.Image, s: _Style, fraction: float) -> tuple[float, float]:
     (x, y), r = s.centre, s.radius
     first = s.middle - s.length / 2
     if rng.random() < 0.12:  # a second pointer that shows a limit or a maximum, not the value
@@ -320,9 +310,7 @@ def _needles(
     return _at(s.centre, reach, angle)
 
 
-def _wear(
-    rng: np.random.Generator, field: Image8, s: _Style, hard: float
-) -> tuple[Image8, NDArray[np.float32]]:
+def _wear(rng: np.random.Generator, field: Image8, s: _Style, hard: float) -> tuple[Image8, NDArray[np.float32]]:
     """Dirt, scratches and glare on the glass, and light from one side.
 
     Returns the picture and how much is covered at each place, 0..1, in the small size.
@@ -348,15 +336,11 @@ def _wear(
         mask = np.zeros((SOFT, SOFT), np.float32)
         r = s.radius * k
         for _ in range(int(rng.integers(1, 3))):
-            cx, cy = _at(
-                (s.centre[0] * k, s.centre[1] * k), r * rng.uniform(0, 1), rng.uniform(0, 2 * math.pi)
-            )
+            cx, cy = _at((s.centre[0] * k, s.centre[1] * k), r * rng.uniform(0, 1), rng.uniform(0, 2 * math.pi))
             wide, high = r * rng.uniform(0.04, 0.2 + 0.3 * hard), r * rng.uniform(0.04, 0.2 + 0.35 * hard)
             turn = float(rng.uniform(0, 180))
             if rng.random() < 0.6:
-                cv2.ellipse(
-                    mask, (int(cx), int(cy)), (max(1, int(wide)), max(1, int(high))), turn, 0, 360, 1.0, -1
-                )
+                cv2.ellipse(mask, (int(cx), int(cy)), (max(1, int(wide)), max(1, int(high))), turn, 0, 360, 1.0, -1)
             else:
                 box = cv2.boxPoints(((cx, cy), (wide * 2.0, high * 2.0), turn))
                 cv2.fillPoly(mask, [box.astype(np.int32)], 1.0)
@@ -458,9 +442,7 @@ def draw_dial(
     points = (placed[:, :2] / placed[:, 2:]) / OUT
     where = np.clip((known * SOFT / CANVAS).astype(int), 0, SOFT - 1)
     hidden = cover[where[:, 1], where[:, 0]] > 0.8
-    return Sample(
-        _lens(rng, np.asarray(seen, np.float32), difficulty), points.astype(np.float32), fraction, hidden
-    )
+    return Sample(_lens(rng, np.asarray(seen, np.float32), difficulty), points.astype(np.float32), fraction, hidden)
 
 
 class FixedCamera:
@@ -485,9 +467,7 @@ class FixedCamera:
     def frame(self, fraction: float, tick: int) -> Image8:
         picture = self._empty.copy()
         _needles(np.random.default_rng((self._seed, 1)), picture, self._style, fraction)
-        field, _ = _wear(
-            np.random.default_rng((self._seed, 2)), np.asarray(picture).copy(), self._style, self._hard
-        )
+        field, _ = _wear(np.random.default_rng((self._seed, 2)), np.asarray(picture).copy(), self._style, self._hard)
         field = np.asarray(cv2.GaussianBlur(field, (0, 0), 0.32 * CANVAS / OUT), np.uint8)
         now = np.random.default_rng((self._seed, 3, tick))
         tremble = np.array([[1, 0, now.normal(0, 0.12)], [0, 1, now.normal(0, 0.12)], [0, 0, 1.0]])
@@ -495,6 +475,4 @@ class FixedCamera:
             field, tremble @ self._matrix, (OUT, OUT), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE
         )
         light = np.float32(1 + 0.12 * math.sin(tick / 37.0 + self._seed) * self._hard)
-        return _lens(
-            np.random.default_rng((self._seed, 4)), np.asarray(seen, np.float32) * light, self._hard, now
-        )
+        return _lens(np.random.default_rng((self._seed, 4)), np.asarray(seen, np.float32) * light, self._hard, now)
