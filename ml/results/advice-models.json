@@ -1,0 +1,51 @@
+{
+ "words": {
+  "found_in_1": 0.408,
+  "found_in_3": 0.539,
+  "found_in_5": 0.579,
+  "mean_reciprocal_rank": 0.486,
+  "other_words_in_5": 0.348
+ },
+ "bge": {
+  "found_in_1": 0.421,
+  "found_in_3": 0.553,
+  "found_in_5": 0.592,
+  "mean_reciprocal_rank": 0.525,
+  "other_words_in_5": 0.37
+ },
+ "bge + words": {
+  "found_in_1": 0.487,
+  "found_in_3": 0.645,
+  "found_in_5": 0.684,
+  "mean_reciprocal_rank": 0.584,
+  "other_words_in_5": 0.5
+ },
+ "arctic": {
+  "found_in_1": 0.421,
+  "found_in_3": 0.605,
+  "found_in_5": 0.671,
+  "mean_reciprocal_rank": 0.531,
+  "other_words_in_5": 0.5
+ },
+ "arctic + words": {
+  "found_in_1": 0.5,
+  "found_in_3": 0.592,
+  "found_in_5": 0.618,
+  "mean_reciprocal_rank": 0.57,
+  "other_words_in_5": 0.413
+ },
+ "minilm": {
+  "found_in_1": 0.434,
+  "found_in_3": 0.579,
+  "found_in_5": 0.592,
+  "mean_reciprocal_rank": 0.515,
+  "other_words_in_5": 0.413
+ },
+ "minilm + words": {
+  "found_in_1": 0.5,
+  "found_in_3": 0.592,
+  "found_in_5": 0.618,
+  "mean_reciprocal_rank": 0.567,
+  "other_words_in_5": 0.435
+ }
+}

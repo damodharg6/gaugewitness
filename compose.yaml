@@ -52,6 +52,15 @@ services:
     networks: [plant, witness]
     mem_limit: 200m
 
+  install:  # runs once after a camera has been mounted: make install-camera
+    <<: *witness
+    profiles: [install]
+    restart: "no"
+    command: [install]
+    environment: {WITNESS_CAMERA: "http://plant:8031/camera.jpg", WITNESS_OPCUA: "opc.tcp://plant:4840/plant"}
+    networks: [camera, plant]
+    mem_limit: 350m
+
   bench:
     <<: *witness
     command: [bench]

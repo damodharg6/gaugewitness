@@ -4,16 +4,18 @@ import json
 import math
 import time
 from collections.abc import Callable
+from functools import partial
 from typing import Any
 
 import numpy as np
-from gaugewitness.adapters.advice import AdviceSearch, Meaning, full_text, load_passages
+from gaugewitness.adapters.advice import MODEL, AdviceSearch, Meaning, full_text, load_passages
+from gaugewitness.domain.words import WordSearch
 
 from gaugewitness_ml import paths
 
 ADVICE = paths.CODE / "advice"
 MODELS = paths.DATA / "models"
-QUESTIONS = paths.CODE / "ml" / "questions" / "questions.json"
+QUESTIONS = paths.CODE / "ml" / "questions"
 
 
 def ranks(search: Callable[[str], list[int]], questions: list[dict[str, Any]], texts: list[str]) -> list[float]:
@@ -30,35 +32,33 @@ def summary(places: list[float]) -> dict[str, float]:
     return {**row, "mean_reciprocal_rank": round(sum(1 / p for p in places) / len(places), 3)}
 
 
+def measure(search: Callable[[str], list[int]], questions: list[dict[str, Any]], texts: list[str]) -> dict[str, Any]:
+    start = time.perf_counter()
+    places = ranks(search, questions, texts)
+    took = (time.perf_counter() - start) / len(questions) * 1000
+    row: dict[str, Any] = {"questions": len(questions), **summary(places), "ms_each": round(took, 1)}
+    for kind in ("same", "other"):
+        some = [p for p, q in zip(places, questions, strict=True) if q["words"] == kind]
+        row[f"{kind}_words"] = {"questions": len(some), **summary(some)}
+    row["missed"] = [q["id"] for p, q in zip(places, questions, strict=True) if p > 5]
+    return row
+
+
 def main() -> None:
     passages = load_passages(ADVICE / "passages.json")
-    newer = [ADVICE / "vectors.npy", ADVICE / "passages.json"]
-    if not newer[0].exists() or newer[0].stat().st_mtime < newer[1].stat().st_mtime:
-        vectors = Meaning(MODELS / "bge").vectors([full_text(p) for p in passages])
-        np.save(newer[0], vectors.astype(np.float16))
-    engine = AdviceSearch.load(ADVICE, MODELS)
-    questions = json.loads(QUESTIONS.read_text())["questions"]
-    texts = [p.text for p in passages]
-    ways = {
-        "words (BM25)": engine.by_words,
-        "meaning (bge-small)": engine.by_meaning,
-        "both": engine.by_both,
-        "both, then sorted": engine.by_all,
-    }
-    out: dict[str, Any] = {"passages": len(passages), "questions": len(questions), "ways": {}}
-    for name, search in ways.items():
-        start = time.perf_counter()
-        places = ranks(search, questions, texts)
-        row: dict[str, Any] = {
-            **summary(places),
-            "ms_each": round((time.perf_counter() - start) / len(questions) * 1000, 1),
-        }
-        for kind in ("same", "other"):
-            some = [p for p, q in zip(places, questions, strict=True) if q["words"] == kind]
-            row[f"{kind}_words"] = {"questions": len(some), **summary(some)}
-        row["missed"] = [q["id"] for p, q in zip(places, questions, strict=True) if p > 5]
-        out["ways"][name] = row
-        print(name, {k: v for k, v in row.items() if not isinstance(v, dict)}, row["other_words"]["found_in_5"])
+    vectors, texts = ADVICE / "vectors.npy", [p.text for p in passages]
+    made = Meaning(MODELS / MODEL).vectors([full_text(p) for p in passages]).astype(np.float16)
+    if not vectors.exists() or not np.array_equal(np.load(vectors), made):
+        np.save(vectors, made)
+    engine, by_words = AdviceSearch.load(ADVICE, MODELS), WordSearch([full_text(p) for p in passages])
+    ways = {"words (BM25)": partial(by_words.best, count=24), "words and meaning": partial(engine.places, count=24)}
+    out: dict[str, Any] = {"passages": len(passages)}
+    # The way of searching was chosen on the development questions. The final ones were used once, after that choice.
+    for name, files in (("development", ("questions.json", "fresh.json")), ("final", ("final.json",))):
+        questions = [q for file in files for q in json.loads((QUESTIONS / file).read_text())["questions"]]
+        out[name] = {way: measure(search, questions, texts) for way, search in ways.items()}
+        for way, row in out[name].items():
+            print(name, way, row["found_in_5"], row["mean_reciprocal_rank"], row["other_words"]["found_in_5"])
     paths.RESULTS.mkdir(parents=True, exist_ok=True)
     (paths.RESULTS / "advice.json").write_text(json.dumps(out, indent=1) + "\n")
 

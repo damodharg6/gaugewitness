@@ -19,7 +19,7 @@ export COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker
 ML := uv run -q --all-packages --all-extras python -m gaugewitness_ml
 READER ?= vit-tiny
 
-.PHONY: help setup up watch down reset logs e2e check test test-python test-web web data dials advice train export experiments site results
+.PHONY: help setup up watch install-camera down reset logs e2e check test test-python test-web web data dials advice train export experiments site results
 help: ## Show the commands
 	@grep -hE '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -42,6 +42,9 @@ reset: ## Stop everything and DELETE its data (the log of the simulated plant)
 
 logs: ## Follow the logs
 	$(COMPOSE) logs --follow
+
+install-camera: ## Compare the camera with the screen for a minute and write deploy/site.json
+	$(COMPOSE) run --rm --no-deps install > deploy/site.new && mv deploy/site.new deploy/site.json
 
 e2e: ## Attack the running plant and check the alarm, the report and the log
 	python3 scripts/e2e.py

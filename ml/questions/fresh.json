@@ -1,0 +1,293 @@
+{
+ "how": "44 passages were drawn at random (seed 2026) from those that no development question uses. One question was written for each before any search was run on them. 8 passages were left out because they only describe the document or name other documents. Another passage may answer a question as well, but only the drawn one counts, so the results are on the low side. Passages that begin with the same 110 letters count as the same advice. It was meant as the final test. The search chosen on the first 40 questions failed it, so it now serves for choosing too.",
+ "questions": [
+  {
+   "id": 1,
+   "words": "other",
+   "q": "Why do we need a full and correct list of all our devices?",
+   "any": [
+    "NIST SP 800-53, Rev. 5, Security and Privacy Controls for Information Systems and Organizations OT-Specific Re"
+   ]
+  },
+  {
+   "id": 2,
+   "words": "other",
+   "q": "Is there a ready-made set of security controls for industrial systems, so that we need not adjust everything ourselves?",
+   "any": [
+    "In general, overlays are intended to reduce the need for ad hoc tailoring of baselines by organizations throug"
+   ]
+  },
+  {
+   "id": 3,
+   "words": "other",
+   "q": "Which hackers have been stopping controllers in American water and energy plants since spring 2026?",
+   "any": [
+    "Since at least March 2026, the authoring agencies identified (through engagements with victim organizations) a"
+   ]
+  },
+  {
+   "id": 4,
+   "words": "same",
+   "q": "Is application allowlisting a good idea for OT systems?",
+   "any": [
+    "OT-Specific Recommendations and Guidance The relatively static nature of OT environments presents an opportuni"
+   ]
+  },
+  {
+   "id": 5,
+   "words": "other",
+   "q": "How can I make sure that a machine only talks to the few outside addresses it needs?",
+   "any": [
+    "Network allowlists can be implemented through either host-based files or system host files to specify what ext"
+   ]
+  },
+  {
+   "id": 6,
+   "words": "other",
+   "q": "Should the risk assessment also look at mechanical protection such as relief valves?",
+   "any": [
+    "Mitigating business continuity risks by specifying immediate response plans if physical safety is jeopardized "
+   ]
+  },
+  {
+   "id": 7,
+   "words": "other",
+   "q": "How does an intruder with a normal account become administrator?",
+   "any": [
+    "Vulnerabilities may exist, usually in operating system components and software commonly running at higher perm"
+   ]
+  },
+  {
+   "id": 8,
+   "words": "other",
+   "q": "What can limit the data that flows between the office network and the plant?",
+   "any": [
+    "Monitor information flows from the OT security domain to other security domains and connections between securi"
+   ]
+  },
+  {
+   "id": 9,
+   "words": "other",
+   "q": "Why is it bad that the whole shift uses one login, and that some services send it unencrypted?",
+   "any": [
+    "Some network services and protocols transmit passwords as plaintext (unencrypted), allowing any network captur"
+   ]
+  },
+  {
+   "id": 10,
+   "words": "other",
+   "q": "Plants used to be cut off from other networks. Why are they easier to attack now?",
+   "any": [
+    "Initially, OT systems had little resemblance to IT systems because they were isolated and ran proprietary cont"
+   ]
+  },
+  {
+   "id": 11,
+   "words": "other",
+   "q": "Who decides when updates are installed on plant computers, and when is the best time?",
+   "any": [
+    "When and how to deploy patches should be determined by knowledgeable OT personnel. Consider separating the aut"
+   ]
+  },
+  {
+   "id": 12,
+   "words": "other",
+   "q": "What happens if somebody finds a lost key fob?",
+   "any": [
+    "One-time authentication code generators (e.g., key fobs) For single-factor authentication with a physical toke"
+   ]
+  },
+  {
+   "id": 13,
+   "words": "other",
+   "q": "How do I convince my managers to pay for security in the plant?",
+   "any": [
+    "A well-defined business case for an OT cybersecurity program is essential for management buy-in to ensure the "
+   ]
+  },
+  {
+   "id": 14,
+   "words": "same",
+   "q": "What should we plan for lost or damaged smart cards?",
+   "any": [
+    "Additionally, if smart cards are implemented in an OT setting, organizations should consider provisions for ma"
+   ]
+  },
+  {
+   "id": 15,
+   "words": "other",
+   "q": "Do the power supply and the cables of our surveillance cameras need protection too?",
+   "any": [
+    "Organizations should also consider whether secondary services, such as the communications and power that suppo"
+   ]
+  },
+  {
+   "id": 16,
+   "words": "same",
+   "q": "What can be done about hardcoded credentials in embedded devices?",
+   "any": [
+    "Ensure embedded controls and network devices are protected through access management, as these devices often h"
+   ]
+  },
+  {
+   "id": 17,
+   "words": "other",
+   "q": "Can a hacker pretend to be the control server and give orders to remote stations?",
+   "any": [
+    "Adversaries may setup a rogue master to leverage control server functions to communicate with outstations. A r"
+   ]
+  },
+  {
+   "id": 18,
+   "words": "other",
+   "q": "We cannot use a required control because it would slow the plant down. What do we have to write down?",
+   "any": [
+    "For example, when the OT cannot support or the organization determines that it is not advisable to implement p"
+   ]
+  },
+  {
+   "id": 19,
+   "words": "other",
+   "q": "The operator pressed stop but the order never arrived at the valve. Which attack does that?",
+   "any": [
+    "Adversaries may block a command message from reaching its intended target to prevent command execution. In OT "
+   ]
+  },
+  {
+   "id": 20,
+   "words": "same",
+   "q": "What is a supply chain compromise?",
+   "any": [
+    "Adversaries may perform supply chain compromise to gain control systems environment access by means of infecte"
+   ]
+  },
+  {
+   "id": 21,
+   "words": "other",
+   "q": "How do attackers find all devices with a single message to everybody on the network?",
+   "any": [
+    "Adversaries may perform broadcast discovery requests to enumerate systems and devices on a network. Broadcast "
+   ]
+  },
+  {
+   "id": 22,
+   "words": "other",
+   "q": "Which doors, fences and equipment matter most for people's lives, and who has to know about it?",
+   "any": [
+    "Additionally, organizations may want to consider: Identifying the physical assets and security controls that d"
+   ]
+  },
+  {
+   "id": 23,
+   "words": "other",
+   "q": "Our old controller has no login. What can we do instead?",
+   "any": [
+    "When OT cannot support authentication or the organization determines that it is not advisable due to adverse i"
+   ]
+  },
+  {
+   "id": 24,
+   "words": "same",
+   "q": "What does a risk management strategy contain?",
+   "any": [
+    "The risk management strategy guides how risk is framed, assessed, responded to, and monitored and provides a c"
+   ]
+  },
+  {
+   "id": 25,
+   "words": "other",
+   "q": "Can a system that knows the traces of known malware stop it on the network?",
+   "any": [
+    "Network intrusion detection and prevention systems that use network signatures to identify traffic for specifi"
+   ]
+  },
+  {
+   "id": 26,
+   "words": "other",
+   "q": "How do we avoid that somebody loads a badly tested change into the controller's logic?",
+   "any": [
+    "Organizations should also create procedures to manage changes to control logic to protect against the risk tha"
+   ]
+  },
+  {
+   "id": 27,
+   "words": "same",
+   "q": "Do shared credentials make zero trust difficult in OT?",
+   "any": [
+    "Another important aspect of ZTA implementations is the identity of person and non-person entities accessing re"
+   ]
+  },
+  {
+   "id": 28,
+   "words": "same",
+   "q": "What does a full program download to a PLC do?",
+   "any": [
+    "Adversaries may execute a full program download to a PLC to overwrite the entire PLC program and configuration"
+   ]
+  },
+  {
+   "id": 29,
+   "words": "other",
+   "q": "A password was stolen. How can I still keep the thief out if they come from an unknown address?",
+   "any": [
+    "Consider using IP allowlisting along with user account management to ensure that data access is restricted not"
+   ]
+  },
+  {
+   "id": 30,
+   "words": "other",
+   "q": "How do I stop trusted Windows tools from being used to start other programs?",
+   "any": [
+    "Disallow the execution of applications/programs which are not required for normal system functions, including "
+   ]
+  },
+  {
+   "id": 31,
+   "words": "other",
+   "q": "What does an attack cost a company if production stands still?",
+   "any": [
+    "Adversaries may cause loss of productivity and revenue through disruption and even damage to the availability "
+   ]
+  },
+  {
+   "id": 32,
+   "words": "same",
+   "q": "How should we keep backups of historians and control system platforms?",
+   "any": [
+    "Utilize central storage servers for critical operations where possible (e.g., historians) and keep remote back"
+   ]
+  },
+  {
+   "id": 33,
+   "words": "other",
+   "q": "How do we judge which physical damage a cyber incident could cause?",
+   "any": [
+    "The consequences for risk assessments of non-digital control components within an OT During risk framing, orga"
+   ]
+  },
+  {
+   "id": 34,
+   "words": "other",
+   "q": "How often does a risk assessment have to be renewed?",
+   "any": [
+    "When the organization conducts a risk assessment that includes OT systems, there may be additional considerati"
+   ]
+  },
+  {
+   "id": 35,
+   "words": "same",
+   "q": "How can Python be restricted on engineering systems?",
+   "any": [
+    "Restrict Python execution to approved interpreters, scripts, libraries, accounts, and paths. On engineering sy"
+   ]
+  },
+  {
+   "id": 36,
+   "words": "other",
+   "q": "Should devices with more critical jobs be kept apart from the others?",
+   "any": [
+    "Segment operational assets and their management devices based on their functional role within the process. Ena"
+   ]
+  }
+ ]
+}

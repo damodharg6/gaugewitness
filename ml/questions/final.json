@@ -1,0 +1,389 @@
+{
+ "how": "The final test. 60 passages were drawn at random (seed 2027) from those that no earlier question uses. One question was written for each before any search was run on them. 12 passages were left out because they only describe the document, name other documents or continue a list. Only the drawn passage counts as right, also when another one answers the question as well, so the results are on the low side.",
+ "questions": [
+  {
+   "id": 1,
+   "words": "other",
+   "q": "What exactly should fences, doors and locks protect in a plant?",
+   "any": [
+    "Physical security measures are designed to reduce the risk of accidental or deliberate loss or damage to asset"
+   ]
+  },
+  {
+   "id": 2,
+   "words": "other",
+   "q": "Do we have to teach every worker something about security before they may use the controls?",
+   "any": [
+    "Additionally, each employee should receive training that is relevant to and necessary for their job functions."
+   ]
+  },
+  {
+   "id": 3,
+   "words": "other",
+   "q": "Can people from our other sites or an outside company check our security for us?",
+   "any": [
+    "Continuous monitoring can be performed by internal or external resources to identify security gaps within the "
+   ]
+  },
+  {
+   "id": 4,
+   "words": "other",
+   "q": "Why have a plan for security at all, from buying a machine until throwing it away?",
+   "any": [
+    "By consciously choosing to develop and implement a cybersecurity strategy, an organization establishes a disci"
+   ]
+  },
+  {
+   "id": 5,
+   "words": "other",
+   "q": "How can we test our security without disturbing the running plant?",
+   "any": [
+    "Consider the use of tabletop exercises or simulations to reduce the impact to production OT. Use automated too"
+   ]
+  },
+  {
+   "id": 6,
+   "words": "same",
+   "q": "How do adversaries block communications in operational technology?",
+   "any": [
+    "Operational technology communications occur over serial COM, Ethernet, Wi-Fi, cellular (4G/5G), and satellite "
+   ]
+  },
+  {
+   "id": 7,
+   "words": "other",
+   "q": "Are smart sensors with a cloud connection attacked in other ways than old controllers?",
+   "any": [
+    "Organizations should also consider that the attack vectors for IIoT may be different from those managed for OT"
+   ]
+  },
+  {
+   "id": 8,
+   "words": "same",
+   "q": "What is multi-factor authentication?",
+   "any": [
+    "There are several possible factors for determining the authenticity of a person, device, or system, including "
+   ]
+  },
+  {
+   "id": 9,
+   "words": "other",
+   "q": "The USB port of this old machine cannot be switched off by software. What else can we do?",
+   "any": [
+    "Physical access controls are often applied to the OT environment as compensating controls when legacy systems "
+   ]
+  },
+  {
+   "id": 10,
+   "words": "other",
+   "q": "How are passwords that the manufacturer built in used by attackers?",
+   "any": [
+    "Adversaries may utilize these hardcoded credentials to move throughout the control system environment or provi"
+   ]
+  },
+  {
+   "id": 11,
+   "words": "same",
+   "q": "How does encryption of data in transit and at rest help OT?",
+   "any": [
+    "Encrypting data that flows over networks (i.e., in transit) or data stored in memory and local storage (i.e., "
+   ]
+  },
+  {
+   "id": 12,
+   "words": "other",
+   "q": "How do I know that the device that connects from outside is really the one it claims to be?",
+   "any": [
+    "Require the authentication of devices and software processes where appropriate. Devices that connect remotely "
+   ]
+  },
+  {
+   "id": 13,
+   "words": "other",
+   "q": "How should we divide our networks, and by which rules?",
+   "any": [
+    "A good practice for network architectures is to characterize, segment, and isolate IT and OT devices. For exam"
+   ]
+  },
+  {
+   "id": 14,
+   "words": "other",
+   "q": "Who should be allowed to load new programs into the controllers?",
+   "any": [
+    "ll field controllers should restrict the download of programs, including online edits and program appends, to "
+   ]
+  },
+  {
+   "id": 15,
+   "words": "other",
+   "q": "Which people must help to write the plan for emergencies?",
+   "any": [
+    "Additionally, during the preparation of the incident response plan, input should be obtained from the various "
+   ]
+  },
+  {
+   "id": 16,
+   "words": "other",
+   "q": "A service technician brings a laptop and a USB stick. What must happen first?",
+   "any": [
+    "Portable devices. Organizations should apply a verification process that includes, at a minimum, scanning devi"
+   ]
+  },
+  {
+   "id": 17,
+   "words": "same",
+   "q": "How is Visual Basic used by adversaries?",
+   "any": [
+    "VBScript is a default scripting language on Windows hosts and can also be used in place of JavaScript on HTML "
+   ]
+  },
+  {
+   "id": 18,
+   "words": "same",
+   "q": "How do adversaries use remote services such as RDP and SSH?",
+   "any": [
+    "Adversaries may leverage remote services to move between assets and network segments. These services are often"
+   ]
+  },
+  {
+   "id": 19,
+   "words": "other",
+   "q": "How do I keep our recipes and settings from being spied out?",
+   "any": [
+    "Deploy mechanisms to protect the confidentiality of information related to operational processes, facility loc"
+   ]
+  },
+  {
+   "id": 20,
+   "words": "other",
+   "q": "Did the hackers change the safety limits in the program of a controller in a real case?",
+   "any": [
+    "At one U.S. victim, the FBI observed the APT actors download a malicious project file to a targeted PLC using "
+   ]
+  },
+  {
+   "id": 21,
+   "words": "other",
+   "q": "Why would a hacker want to know if the key switch stands on run or program?",
+   "any": [
+    "Adversaries may gather information about a PLCs or controllers current operating mode. Operating modes dictate"
+   ]
+  },
+  {
+   "id": 22,
+   "words": "other",
+   "q": "How do we decide how probable a cyber incident is?",
+   "any": [
+    "To support the risk assessment process, organizations should also define how the likelihood of occurrence for "
+   ]
+  },
+  {
+   "id": 23,
+   "words": "other",
+   "q": "What about people who leave the company or change their job?",
+   "any": [
+    "OT-Specific Recommendations and Guidance A general personnel security program should address policy, position "
+   ]
+  },
+  {
+   "id": 24,
+   "words": "same",
+   "q": "What does CISA do for operators of critical infrastructure?",
+   "any": [
+    "CISA promotes a cohesive effort between government and industry to improve their ability to anticipate, priori"
+   ]
+  },
+  {
+   "id": 25,
+   "words": "other",
+   "q": "What are the advantages and dangers of radio instead of cables?",
+   "any": [
+    "Wireless communications utilize radio frequency (RF) to support data transmission. This can include a Wireless"
+   ]
+  },
+  {
+   "id": 26,
+   "words": "other",
+   "q": "We still have a telephone modem for the supplier. How can it be made safer?",
+   "any": [
+    "Labeling remote connection devices so that operations may disconnect quickly in the case of unauthorized use D"
+   ]
+  },
+  {
+   "id": 27,
+   "words": "other",
+   "q": "The network is down, but the pump station must get an order now. What is the fallback?",
+   "any": [
+    "Provide an alternative method for sending critical commands message to outstations, this could include using r"
+   ]
+  },
+  {
+   "id": 28,
+   "words": "other",
+   "q": "Our Wi-Fi can be received on the street. Is that a problem?",
+   "any": [
+    "Wireless signals frequently propagate outside of organizational boundaries, which provide opportunities for ad"
+   ]
+  },
+  {
+   "id": 29,
+   "words": "same",
+   "q": "Which roles belong in an OT cybersecurity team?",
+   "any": [
+    "As part of building a cybersecurity team, the following tasks should be included: Establish and maintain cyber"
+   ]
+  },
+  {
+   "id": 30,
+   "words": "same",
+   "q": "Which tools help with network monitoring?",
+   "any": [
+    "Network monitoring involves reviewing alerts and logs and analyzing them for signs of possible cybersecurity i"
+   ]
+  },
+  {
+   "id": 31,
+   "words": "other",
+   "q": "Should all machines send their records of events to one place?",
+   "any": [
+    "Network and computing devices (e.g., routers, gateways, switches, firewalls, servers, and workstations) should"
+   ]
+  },
+  {
+   "id": 32,
+   "words": "other",
+   "q": "Can we block connections to Tor and to servers known to belong to criminals?",
+   "any": [
+    "Traffic to known anonymity networks and C2 infrastructure can be blocked through the use of network allow and "
+   ]
+  },
+  {
+   "id": 33,
+   "words": "other",
+   "q": "How can an attacker find a whole group of devices by asking them all together?",
+   "any": [
+    "Adversaries may perform multicast discovery requests which is when one system or device sends messages to all "
+   ]
+  },
+  {
+   "id": 34,
+   "words": "other",
+   "q": "Why can’t we just install protection software on every controller?",
+   "any": [
+    "Systems are designed to support the intended industrial process and may not have enough memory and computing r"
+   ]
+  },
+  {
+   "id": 35,
+   "words": "other",
+   "q": "How often should we look for known weaknesses?",
+   "any": [
+    "Vulnerabilities can be identified through a combination of automated and manual techniques. These vulnerabilit"
+   ]
+  },
+  {
+   "id": 36,
+   "words": "other",
+   "q": "When should a supplier be allowed to connect from home?",
+   "any": [
+    "should be developed and communicated to the organization for requesting and enabling remote access. Remote acc"
+   ]
+  },
+  {
+   "id": 37,
+   "words": "other",
+   "q": "How can the virus protection of the operator screens be updated without a stop?",
+   "any": [
+    "Redundancy should be considered for critical systems that require ongoing antivirus updates such that signatur"
+   ]
+  },
+  {
+   "id": 38,
+   "words": "other",
+   "q": "Would the story of another company help to convince the board?",
+   "any": [
+    "Often, a good approach to obtaining management buy-in is to base the business case on a successful example of "
+   ]
+  },
+  {
+   "id": 39,
+   "words": "other",
+   "q": "Can a password on the control console be dangerous in an emergency?",
+   "any": [
+    "Passwords should be used with care on specialized OT devices, such as control consoles on critical processes. "
+   ]
+  },
+  {
+   "id": 40,
+   "words": "other",
+   "q": "Does watching the network also make it faster?",
+   "any": [
+    "NIST IR 8219, Securing Manufacturing Industrial Control Systems: Behavioral Anomaly Detection OT-Specific Reco"
+   ]
+  },
+  {
+   "id": 41,
+   "words": "same",
+   "q": "How should changes to OT components be documented?",
+   "any": [
+    "Some organizations may maintain logbooks or other similar methods to document changes to OT components. Organi"
+   ]
+  },
+  {
+   "id": 42,
+   "words": "other",
+   "q": "Which kinds of incidents should the plan cover, only attacks or also mistakes?",
+   "any": [
+    "When developing the OT incident response plan, potential classes of incidents could include accidental actions"
+   ]
+  },
+  {
+   "id": 43,
+   "words": "other",
+   "q": "How do I check that a spare part is genuine before buying it?",
+   "any": [
+    "The requirements for and evaluation of products and discrete components should extend beyond an assessment of "
+   ]
+  },
+  {
+   "id": 44,
+   "words": "other",
+   "q": "What should we write down while we bring the plant back after an attack?",
+   "any": [
+    "When recovering from events, organizations should attempt to capture details associated with the execution of "
+   ]
+  },
+  {
+   "id": 45,
+   "words": "other",
+   "q": "Can somebody read the inputs and outputs directly from the memory of a controller?",
+   "any": [
+    "Adversaries may seek to capture process values related to the inputs and outputs of a PLC. During the scan cyc"
+   ]
+  },
+  {
+   "id": 46,
+   "words": "other",
+   "q": "Who inside the company already knows about risks and can help us with the numbers?",
+   "any": [
+    "Internal resources in related risk management efforts (e.g., information security, health, safety and environm"
+   ]
+  },
+  {
+   "id": 47,
+   "words": "other",
+   "q": "Should the manufacturer deliver products that are safe without extra settings?",
+   "any": [
+    "By using secure by design tactics, software manufacturers can make product lines secure “out of the box” witho"
+   ]
+  },
+  {
+   "id": 48,
+   "words": "same",
+   "q": "Which regulatory requirements apply to a cybersecurity architecture for electric systems?",
+   "any": [
+    "Regulated industries must consider cyber-related regulatory requirements when designing their cybersecurity ar"
+   ]
+  }
+ ]
+}
