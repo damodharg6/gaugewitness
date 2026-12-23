@@ -48,7 +48,8 @@ class Plant:
     def tick(self) -> Now:
         self._second += 1
         self._place += 1
-        if self._place == self._story.calm_end and self._attack is None:
+        # An old film hides the real attack from the camera, so the story has to go on
+        if self._place == self._story.calm_end and not self._attack and self._fault is not Fault.OLD_FILM:
             self._place = 0
         if self._place >= len(self._story.values):
             self.heal()

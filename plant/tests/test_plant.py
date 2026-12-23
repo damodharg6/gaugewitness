@@ -53,6 +53,15 @@ def test_a_hidden_attack_moves_the_needle_but_not_the_screen_or_its_copy(plant: 
     assert now.screen[COPY] == pytest.approx(9900, abs=1)
 
 
+def test_an_old_film_hides_a_climb_that_the_screen_shows(plant: Plant) -> None:
+    plant.fault(Fault.OLD_FILM)
+    for _ in range(190):
+        now = plant.tick()
+    assert now.true > 1.5
+    assert now.screen[WATCHED] == pytest.approx(now.true)
+    assert plant.state == {"screen": None, "camera": "old_film"}
+
+
 def test_the_attack_ends_with_the_story(plant: Plant) -> None:
     plant.attack(Lie.REPLAY, 0)
     for _ in range(220):

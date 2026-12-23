@@ -4,11 +4,17 @@ from gaugewitness_plant.tamper import Lie, ScreenAttack
 CALM = [1.0, 1.02, 0.98] * 60
 
 
-def test_a_frozen_screen_stays_near_the_last_calm_value() -> None:
+def test_a_frozen_screen_stays_near_the_last_value() -> None:
     lie = ScreenAttack.begin(Lie.FREEZE, CALM)
     shown = [lie.show(1.0 + 0.01 * i, i) for i in range(120)]
-    assert max(shown) - min(shown) == pytest.approx(0.04)
+    assert 0.03 < max(shown) - min(shown) < 0.05
     assert abs(sum(shown) / len(shown) - CALM[-1]) < 0.001
+
+
+def test_a_frozen_screen_does_not_repeat_the_climb_before_the_attack() -> None:
+    climbing = [1.0 + 0.005 * i for i in range(170)]
+    lie = ScreenAttack.begin(Lie.FREEZE, climbing)
+    assert all(abs(lie.show(9.9, i) - climbing[-1]) < 0.02 for i in range(120))
 
 
 def test_a_replay_shows_the_calm_minutes_again() -> None:

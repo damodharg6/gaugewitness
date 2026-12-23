@@ -4,9 +4,11 @@ export type Lie = "freeze" | "replay" | "shift" | "drift" | "scale";
 export type Fault = "old_film" | "still" | "covered";
 
 export const CALM = 170;
+const NEIGHBOURS = 5;
 
 export class ScreenAttack {
   private readonly before: readonly number[];
+  private readonly noise: readonly number[];
   private readonly kind: Lie;
   private readonly amount: number;
 
@@ -15,16 +17,19 @@ export class ScreenAttack {
     this.kind = kind;
     this.amount = amount;
     this.before = past.slice(-CALM);
+    // How each value of the last minute differs from its neighbours. A slow climb is not noise
+    const last = this.before.slice(-60);
+    this.noise = last.map((value, i) => {
+      const near = last.slice(Math.max(0, i - NEIGHBOURS), i + NEIGHBOURS + 1);
+      return value - near.reduce((a, b) => a + b, 0) / near.length;
+    });
   }
 
   /** What the screen shows `since` seconds after the attack began, while the real value is `real`. */
   show(real: number, since: number): number {
     switch (this.kind) {
-      case "freeze": {
-        const noise = this.before.slice(-60);
-        const mean = noise.reduce((a, b) => a + b, 0) / noise.length;
-        return this.before.at(-1)! + noise[since % noise.length]! - mean;
-      }
+      case "freeze":
+        return this.before.at(-1)! + this.noise[since % this.noise.length]!;
       case "replay":
         return this.before[since % this.before.length]!;
       case "shift":

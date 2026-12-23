@@ -7,8 +7,10 @@ At the camera: what somebody in the hall, or bad luck, can do to the picture.
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import cached_property
 
 CALM = 170  # seconds of the past that an attacker needs to have recorded
+NEIGHBOURS = 5  # seconds on each side
 
 
 class Lie(StrEnum):
@@ -25,7 +27,7 @@ class Fault(StrEnum):
     COVERED = "covered"  # something hangs in front of the lens
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)  # no slots, because the noise is worked out once and kept
 class ScreenAttack:
     kind: Lie
     amount: float
@@ -37,11 +39,17 @@ class ScreenAttack:
             raise ValueError("an attacker needs to see some values first")
         return cls(kind, amount, tuple(past[-CALM:]))
 
+    @cached_property
+    def noise(self) -> tuple[float, ...]:
+        """How each value of the last minute differs from its neighbours. A slow climb is not noise."""
+        last = self.before[-60:]
+        near = [last[max(0, i - NEIGHBOURS) : i + NEIGHBOURS + 1] for i in range(len(last))]
+        return tuple(value - sum(some) / len(some) for value, some in zip(last, near, strict=True))
+
     def show(self, true: float, since: int) -> float:
         """What the screen shows `since` seconds after the attack began, while the real value is `true`."""
         if self.kind is Lie.FREEZE:
-            noise = self.before[-60:]
-            return self.before[-1] + noise[since % len(noise)] - sum(noise) / len(noise)
+            return self.before[-1] + self.noise[since % len(self.noise)]
         if self.kind is Lie.REPLAY:
             return self.before[since % len(self.before)]
         if self.kind is Lie.SHIFT:
