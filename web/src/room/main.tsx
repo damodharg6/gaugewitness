@@ -34,6 +34,7 @@ function Running({ room, equipment, first }: Ready) {
   const snapshot = useSyncExternalStore(room.subscribe, () => room.snapshot);
   const [camera, setCamera] = useState(first);
   useEffect(() => {
+    if (import.meta.env.DEV) Object.assign(window, { room }); // for film/record.mjs, not in the published page
     void room.start();
     return () => room.stop();
   }, [room]);

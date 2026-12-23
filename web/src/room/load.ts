@@ -11,7 +11,7 @@ export interface Equipment {
   reports: Record<Serious, Prepared>;
 }
 
-export const MODEL_BYTES = Number(import.meta.env["VITE_MODEL_BYTES"] ?? 8_600_000);
+export const MODEL_BYTES = Number(import.meta.env["VITE_MODEL_BYTES"] ?? 10_946_000);
 
 const json = async <T>(url: string): Promise<T> => {
   const answer = await fetch(url);
