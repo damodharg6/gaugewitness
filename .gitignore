@@ -1,0 +1,15 @@
+.env
+local.mk
+__pycache__/
+.venv/
+node_modules/
+.DS_Store
+._*
+/data/
+/runs/
+dist/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.ckpt

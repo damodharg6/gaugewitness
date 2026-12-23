@@ -1,0 +1,48 @@
+[project]
+name = "gaugewitness-workspace"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["gaugewitness[services]", "gaugewitness-ml", "gaugewitness-plant[simulator]"]
+
+[dependency-groups]
+dev = ["mypy>=1.18", "pytest>=8.4", "pytest-asyncio>=1.2", "ruff>=0.14"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+gaugewitness = { workspace = true }
+gaugewitness-ml = { workspace = true }
+gaugewitness-plant = { workspace = true }
+
+[tool.uv.workspace]
+members = ["runtime", "plant", "ml"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ANN", "RUF", "SIM", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S311"]
+"{ml,plant}/**" = ["S311"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+
+[[tool.mypy.overrides]]
+module = ["asyncua.*", "timm.*", "onnxruntime.*", "sklearn.*", "scipy.*", "PIL.*", "onnx.*", "cv2.*", "lightgbm.*", "rank_bm25.*", "tokenizers.*"]
+ignore_missing_imports = true
+
+# The training code works on arrays whose exact types NumPy, OpenCV and PyTorch do not describe well.
+[[tool.mypy.overrides]]
+module = ["gaugewitness_ml.*", "gaugewitness_plant.dials"]
+disable_error_code = ["arg-type", "assignment", "operator", "union-attr"]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["runtime/tests", "plant/tests", "ml/tests"]
+addopts = "-q"
