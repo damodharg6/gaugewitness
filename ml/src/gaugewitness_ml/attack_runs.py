@@ -17,16 +17,16 @@ import zlib
 from dataclasses import dataclass
 from typing import Any
 
-import cv2
 import numpy as np
 import torch
 from gaugewitness.domain.judge import ALARMS, Judge, Look, Settings, Verdict
 from gaugewitness.domain.trust import Face, settle
-from gaugewitness_plant.dials import OUT, FixedCamera
+from gaugewitness_plant.dials import OUT
 from gaugewitness_plant.tamper import Lie, ScreenAttack
 from numpy.typing import NDArray
 
 from gaugewitness_ml import paths, plant_data, score, score_plant
+from gaugewitness_ml.filming import Place, Scene, film
 
 TOP = 2.5  # bar, the end of the gauge's scale
 LEAD, TAIL = 180, 120  # calm seconds before the attack, and seconds after it
@@ -34,14 +34,6 @@ LATE = 1  # seconds between the needle and its reading: picture, network, model
 INSTALL = 300  # seconds of known-good running, used once to measure the offset of a camera
 SMALLEST_ERROR = 0.02  # bar; a class 1.6 gauge may be wrong by 0.04 bar on this scale
 Floats = NDArray[np.float64]
-
-
-@dataclass(frozen=True, slots=True)
-class Place:
-    name: str
-    seed: int
-    tilt: float
-    hard: float
 
 
 PLACES = (
@@ -107,13 +99,6 @@ def plan() -> list[Run]:
     return runs
 
 
-def _film(job: tuple[Place, Floats, int]) -> NDArray[np.uint8]:
-    cv2.setNumThreads(1)
-    place, true, first = job
-    camera = FixedCamera(place.seed, top=TOP, unit="bar", tilt=place.tilt, hard=place.hard)
-    return np.stack([camera.frame(float(p) / TOP, first + i) for i, p in enumerate(true)])
-
-
 @dataclass(frozen=True, slots=True)
 class Film:
     """What the reader marked in every second of one film."""
@@ -143,21 +128,23 @@ class Reader:
     def __init__(self, name: str, workers: int) -> None:
         self.device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
         self.model = score.load(name, self.device)
-        self.name, self.workers = name, workers
+        self.name = name
+        # One set of helpers for the whole job. "spawn" keeps the GPU out of them
+        self.pool = mp.get_context("spawn").Pool(workers)
 
-    def read(self, place: Place, true: Floats, tag: str) -> Film:
+    def read(self, place: Place, true: Floats, tag: str = "run") -> Film:
         key = zlib.crc32(np.round(true, 5).tobytes())
         weights = zlib.crc32(b"".join(v.cpu().numpy().tobytes()[:4096] for v in self.model.state_dict().values()))
         kept = paths.RUNS / "frames" / f"{self.name}-{weights:08x}-{place.seed}-{tag}-{key:08x}-points.npz"
         if not kept.exists():
             kept.parent.mkdir(parents=True, exist_ok=True)
-            parts = [(place, true[i : i + 200], i) for i in range(0, len(true), 200)]
+            shares = (true / TOP).tolist()
+            parts = [Scene(place, tuple(shares[i : i + 200]), i) for i in range(0, len(true), 200)]
             seen = []
-            with mp.Pool(self.workers) as pool:
-                for frames in pool.imap(_film, parts):
-                    if frames.shape[1:] != (OUT, OUT, 3):
-                        raise ValueError("wrong frame size")
-                    seen.append(score.marks(self.model, frames, self.device))
+            for frames in self.pool.imap(film, parts):
+                if frames.shape[1:] != (OUT, OUT, 3):
+                    raise ValueError("wrong frame size")
+                seen.append(score.marks(self.model, frames, self.device))
             points, spread, guess = (np.concatenate(part) for part in zip(*seen, strict=True))
             np.savez(kept, points=points, spread=spread, guess=guess)
         data = np.load(kept)
@@ -228,7 +215,7 @@ def main() -> None:
         after_plant = next((i - a for i in range(a, b) if hit[i]), None)
         for place in PLACES:
             at = installs[place.name]
-            seen, spread = reader.read(place, true, f"run{number}").pressure(at.face)
+            seen, spread = reader.read(place, true).pressure(at.face)
             verdicts = watch(at.rules, screen, seen, spread, expected, doubt)
             when = first(verdicts, a, b)
             named = [v for v in verdicts[a:b] if v in (Verdict.SCREEN_FALSE, Verdict.CAMERA_WRONG)]
@@ -243,6 +230,7 @@ def main() -> None:
                     "after": when,
                     "after_plant_only": after_plant,
                     "named": named[-1].value if named else None,
+                    "camera_blamed_first": bool(named) and named[0] is Verdict.CAMERA_WRONG,
                     "largest_lie_bar": round(float(moved.max()), 3),
                     "lie_at_alarm_bar": None if when is None else round(float(moved[when]), 3),
                     "read_share": round(float(np.isfinite(seen).mean()), 3),
