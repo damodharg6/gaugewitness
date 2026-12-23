@@ -19,7 +19,7 @@ from gaugewitness_plant.story import Story
 from gaugewitness_plant.tamper import Lie, ScreenAttack
 from PIL import Image
 
-from gaugewitness_ml import paths
+from gaugewitness_ml import paths, plant_data
 from gaugewitness_ml.make_story import TARGET as STORY
 
 LIVE = paths.CODE / "web" / "public" / "live"
@@ -61,6 +61,18 @@ def recording() -> None:
         "note": story.note,
     }
     (LIVE / "story.json").write_text(json.dumps(facts))
+
+
+def hidden() -> None:
+    """Attack AP02 of the test recording: the number that the screen showed while the real pressure was hidden."""
+    recording = plant_data.load("test1")
+    start = recording.times.index("2022-08-12 17:35:01")
+    low, step = -60, 3
+    values = recording.column(plant_data.PRESSURE)[start + low : start + 330 : step].astype(float)
+    jump = int(np.argmax(np.diff(values)))
+    facts = {"from": low, "step": step, "shown": low + jump * step, "values": values.round(3).tolist()}
+    (paths.CODE / "web" / "src" / "landing" / "hidden.json").write_text(json.dumps(facts) + "\n")
+    print("hidden for", facts["shown"], "s, then", facts["values"][jump : jump + 3])
 
 
 def _dials(dice: np.random.Generator) -> list[dict[str, Any]]:

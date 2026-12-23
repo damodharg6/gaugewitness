@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@import "@fontsource/b612/latin-400.css";
+@import "@fontsource/b612/latin-700.css";
+@import "@fontsource/b612-mono/latin-400.css";
+@import "@fontsource/b612-mono/latin-700.css";
+
+/* Control rooms were painted in this green so that eyes stay fresh. B612 was drawn for cockpit instruments. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-foam: #c5d8c9;
+  --color-foam-deep: #a9c4b1;
+  --color-enamel: #fafcf9;
+  --color-line: #8fae9b;
+  --color-bottle: #12372a;
+  --color-moss: #3b5f4e;
+  --color-glow: #bfe8cf;
+  --color-signal: #b3201a;
+  --color-signal-dark: #7d1511;
+  --color-plate: #f6d77a;
+  --color-plate-ink: #7a4a00;
+  --color-screen: #2457a6;
+  --color-gauge: #b4530a;
+  --color-expected: #3e8e5f;
+  --font-sans: "B612", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "B612 Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-foam text-bottle font-sans text-base leading-relaxed antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-bold leading-tight text-balance;
+  }
+  a {
+    @apply underline decoration-1 underline-offset-4;
+  }
+  a:hover {
+    @apply decoration-2;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-3 outline-screen;
+  }
+  button,
+  select,
+  input,
+  label {
+    font: inherit;
+  }
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .panel {
+    @apply rounded-md bg-enamel p-4 sm:p-5;
+  }
+  .button {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md bg-bottle px-5 py-2 font-bold text-white no-underline hover:bg-moss disabled:opacity-60;
+  }
+  .button-quiet {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md border-2 border-bottle px-4 py-1.5 no-underline hover:bg-foam-deep disabled:opacity-60;
+  }
+  .field {
+    @apply min-h-11 rounded-md border-2 border-line bg-enamel px-3 py-1.5;
+  }
+
+  /* The emergency button on its yellow plate: the one loud thing on the page */
+  .mushroom {
+    @apply relative grid aspect-square w-36 place-items-center rounded-full bg-plate;
+    border: 3px solid var(--color-plate-ink);
+  }
+  .mushroom > button {
+    @apply aspect-square w-24 rounded-full bg-signal text-white;
+    box-shadow:
+      0 7px 0 var(--color-signal-dark),
+      0 10px 12px rgb(60 20 0 / 0.35);
+    transition:
+      transform 90ms ease-out,
+      box-shadow 90ms ease-out;
+  }
+  .mushroom > button:hover:not(:disabled) {
+    background: #c42a23;
+  }
+  .mushroom > button:active:not(:disabled),
+  .mushroom > button[aria-pressed="true"] {
+    transform: translateY(6px);
+    box-shadow:
+      0 1px 0 var(--color-signal-dark),
+      0 2px 4px rgb(60 20 0 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Heat exchanger",
+  "tag": "P1_PIT01",
+  "unit": "bar",
+  "low": 0.0,
+  "high": 2.5,
+  "offset": 0.0,
+  "gauge_error": 0.02
+}

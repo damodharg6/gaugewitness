@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "models": "node scripts/copy-models.mjs",
+    "predev": "npm run models",
     "dev": "vite",
+    "prebuild": "npm run models",
     "build": "tsc --noEmit && vite build",
     "check": "tsc --noEmit && oxlint --deny-warnings src",
     "test": "vitest run"

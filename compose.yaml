@@ -1,6 +1,7 @@
 # The whole system on one computer:  make up   ->  http://127.0.0.1:8030
 #
-#   plant network     the simulated plant, and the two services that may look into it: eye and tap
+#   camera network    the camera on the gauge, and eye
+#   plant network     the control system, and tap, which can only read
 #   witness network   everything else. Nothing here can reach the plant
 name: gaugewitness
 
@@ -27,7 +28,7 @@ services:
       dockerfile: deploy/Dockerfile
       target: plant
       args: {PACKAGE: gaugewitness-plant, EXTRA: simulator}
-    networks: [plant, outside]
+    networks: [plant, camera, outside]  # the simulated plant plays both, the control system and the camera
     ports: ["127.0.0.1:8031:8031"]  # only to press the attack buttons
     mem_limit: 300m
     healthcheck: &web-check
@@ -40,7 +41,7 @@ services:
     command: [eye]
     environment: {WITNESS_NATS: "nats://nats:4222", WITNESS_CAMERA: "http://plant:8031/camera.jpg"}
     depends_on: {nats: {condition: service_healthy}, plant: {condition: service_healthy}}
-    networks: [plant, witness]
+    networks: [camera, witness]
     mem_limit: 350m
 
   tap:
@@ -109,6 +110,7 @@ services:
     mem_limit: 200m
 
 networks:
+  camera: {internal: true}
   plant: {internal: true}
   witness: {internal: true}
   outside: {}
