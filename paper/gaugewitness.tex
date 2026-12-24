@@ -43,7 +43,7 @@ with the control screen. A vision transformer marks seven points on the dial, an
 reading with its uncertainty. A sequential test compares this reading with the reported value. When the two disagree, a
 transformer trained on normal running of the other sensors votes on which of the two is more plausible. We replay
 recordings of a real boiler and turbine test plant with real attacks, draw the gauge that a camera would have seen, and
-change the reported value. In \AttackRuns{} runs with six camera positions, \AttackFound{} were found, with a median
+change the reported value. In \AttackRuns{} runs with six camera positions, \AttackFound{} lies were found, with a median
 delay of \AttackDelay{} seconds, and \FalseAlarms{} false alarms occurred in \NormalHours{} hours of normal running.
 The same transformer without the camera found \PlantOnlyFound{} attacks. The liar was named in \ForgedNamed{} of \ForgedRuns{} runs on a
 normally running plant, but only in \HiddenNamed{} of \HiddenRuns{} with a real attack behind the lie. On \RealPhotos{} photographs of real gauges, the
@@ -154,8 +154,9 @@ r=\tfrac14\left(k+\frac{\theta-\alpha_k}{\alpha_{k+1}-\alpha_k}\right).
 \end{equation}
 The five places follow the perspective: a dial seen from the side has unequal steps, and $r$ is found between the two
 nearest ones. The uncertainty $\sigma_r$ results from moving each point by its standard deviation. A second head guesses
-the reading from the whole picture. If $\sigma_r$ is large, or if both answers differ clearly, the picture counts as not
-readable.
+the reading from the whole picture. If $\sigma_r$ is large, if both answers differ clearly, or if the picture has almost no
+contrast, it counts as not readable. The contrast has to be checked separately, because the network marks a needle even
+in the picture of a covered lens.
 
 \subsection{Installation}
 
@@ -164,7 +165,9 @@ the scale points over several pictures is stored. From then on only the tip is t
 have a second use: if the points in a picture lie more than 5\,\% of its width away from them, somebody has moved
 the camera or the gauge, and the reading is refused. The installation also compares the needle with the screen while
 the plant is known to be healthy. This gives a constant offset $b$ and the usual difference $\sigma_g$. Both stay fixed,
-since a value that adapts by itself could be led away slowly.
+since a value that adapts by itself could be led away slowly. The comparison takes five minutes, because the small error of
+the reader depends on where the needle stands. When our complete system compared for one minute only, 8 of 10 installations
+later blamed a healthy camera.
 
 \subsection{The plant model}
 
@@ -275,7 +278,7 @@ Attack & Runs & Found & Delay & Screen named & No camera\\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:attacks} shows the runs. All \AttackFound{} of \AttackRuns{} raised an alarm, half of them within \AttackDelay{}\,s. The name of
+Table~\ref{tab:attacks} shows the runs. An alarm was raised in \AttackFound{} of \AttackRuns{} runs, half of the time within \AttackDelay{}\,s. The name of
 the liar is the harder part. On a normally running plant the screen was named in \ForgedNamed{} of \ForgedRuns{} runs. With a real attack
 behind the lie it was named in \HiddenNamed{} of \HiddenRuns{}, the question stayed open in \HiddenOpen{}, and the last name was wrongly the
 camera in \HiddenWrong{}. A real attack moves the plant in ways that the plant transformer never saw in training. Its expected
