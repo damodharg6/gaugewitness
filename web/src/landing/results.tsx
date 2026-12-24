@@ -2,6 +2,7 @@ import measured from "./measured.json";
 
 const { attacks, reader } = measured;
 const { calm, hidden } = attacks.names;
+const again = attacks.again;
 const share = (value: number, digits = 1) => `${(value * 100).toFixed(digits)} %`;
 
 /** A ruler as long as the slowest alarm. Every stroke is one attack seen by one camera. */
@@ -45,7 +46,12 @@ export function Results() {
         We lied to the screen {attacks.different} times, and each time {attacks.cameras} cameras watched the gauge, from a clean view to a dirty
         glass in the dark. The system found <strong>{attacks.found} of {attacks.runs}</strong> lies, half of them within{" "}
         <strong>{attacks.middle} seconds</strong>. In {attacks.hours} hours of normal running it raised {attacks.false_alarms || "no"} false{" "}
-        {attacks.false_alarms === 1 ? "alarm" : "alarms"}.
+        {attacks.false_alarms === 1 ? "alarm" : "alarms"}, with each camera installed once.
+      </p>
+      <p>
+        The moment of the installation matters. We installed the cameras again at other moments, {again.installations} times in all, and{" "}
+        {again.false} of these installations led to a false alarm later, {again.worst_false} of them with the camera “{again.worst}”. There the
+        network reads a little too much when the needle stands high, and one correction from the installation cannot repair that.
       </p>
       <Delays />
       <p>

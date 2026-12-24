@@ -1,0 +1,54 @@
+{
+ "freeze": {
+  "alarm_after": 16,
+  "named_after": 42,
+  "report_after": 42,
+  "written_by": "rules",
+  "closed_after": 83
+ },
+ "replay": {
+  "alarm_after": 15,
+  "named_after": 35,
+  "report_after": 35,
+  "written_by": "rules",
+  "closed_after": 83
+ },
+ "shift": {
+  "alarm_after": 6,
+  "named_after": 17,
+  "report_after": 17,
+  "written_by": "rules",
+  "closed_after": 20
+ },
+ "drift": {
+  "alarm_after": 34,
+  "named_after": 47,
+  "report_after": 47,
+  "written_by": "rules",
+  "closed_after": 128
+ },
+ "scale": {
+  "alarm_after": 6,
+  "named_after": 17,
+  "report_after": 17,
+  "written_by": "rules",
+  "closed_after": 21
+ },
+ "old_film": {
+  "alarm_after": 8,
+  "named_after": 46,
+  "report_after": 46,
+  "written_by": "rules",
+  "closed_after": 82
+ },
+ "still": {
+  "alarm_after": 31,
+  "named_after": 31,
+  "closed_after": 2
+ },
+ "covered": {
+  "alarm_after": 31,
+  "named_after": 31,
+  "closed_after": 2
+ }
+}

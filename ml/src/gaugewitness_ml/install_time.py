@@ -1,72 +1,73 @@
-"""How long must a new camera be compared with the screen? Tried on the demo plant with the trained reader.
+"""Does it matter when and how long a new camera is compared with the screen? Tried on normal running of the real plant.
 
     python -m gaugewitness_ml.install_time
 
-The calm minutes of the demo run in a loop. For each length, the installation starts at ten places of the loop.
-Then the plant runs calmly for two loops, and every alarm in them is false. Writes ml/results/install.json.
+Each of the six cameras is installed at twelve different moments of its two calm hours, with the readings that
+`attack_runs` has kept. Then it watches the rest of these hours, which its installation has not seen. The screen is always
+right here, so every alarm is false. Writes ml/results/install.json.
 """
 
 import json
+import multiprocessing as mp
+from typing import Any
 
 import numpy as np
-from gaugewitness.adapters.models import OnnxGaugeReader, OnnxPlantModel, open_picture
-from gaugewitness.domain.judge import ALARMS, Judge, Look
-from gaugewitness.domain.trust import settle
-from gaugewitness.ports import Expected
-from gaugewitness.services.config import Site
-from gaugewitness.services.install import Pair, measure
-from gaugewitness_plant.dials import FixedCamera
-from gaugewitness_plant.plant import TOP, WATCHED, Plant
-from gaugewitness_plant.simulator import Config
-from gaugewitness_plant.story import Story
+from gaugewitness.domain.judge import ALARMS
+from gaugewitness.domain.trust import Face
 
-from gaugewitness_ml import paths
+from gaugewitness_ml import paths, plant_data, score_plant
+from gaugewitness_ml.attack_runs import PLACES, Film, Floats, Place, Reader, settings, watch
 
-LENGTHS = (60, 120, 300)
-STARTS = 10
-LATE = 1  # seconds between the needle and its reading
-NEW = Site(name="Demo", tag=WATCHED, unit="bar", high=TOP, gauge_error=1)
+LENGTHS = (60, 120, 300, 600)
+STARTS = 12
+HOURS = 2
 
 
-def quiet(site: Site, loop: list[Pair], expected: list[Expected]) -> bool:
-    """Two calm loops with this installation: did nobody get blamed?"""
-    face, judge, count = site.marked(), Judge(site.judge()), len(loop)
-    read = [settle(p.seen.points, p.seen.spread, p.seen.guess, face) for p in loop]
-    for i in range(2 * count):
-        at, seen = i % count, read[(i - LATE) % count]
-        camera, sigma = (None, 0.0) if seen is None else (seen[0] * TOP, seen[1] * TOP)
-        look = Look(loop[at].screen, camera, sigma, expected[at].value, expected[at].sigma)
-        if judge.look(look).verdict in ALARMS:
-            return False
-    return True
+def installed(place: Place, film: Film, true: Floats, expected: Floats, doubt: Floats) -> list[dict[str, Any]]:
+    """One camera, installed for every length at every start."""
+    rows = []
+    for seconds in LENGTHS:
+        for start in np.linspace(0, len(true) - max(LENGTHS), STARTS).astype(int):
+            end = start + seconds
+            face = Face.learn(film.points[start:end:10].tolist())
+            seen, spread = film.pressure(face)
+            rules = settings(true[start:end], seen[start:end], seconds)
+            alarm = False
+            for a, b in ((0, start), (end, len(true))):  # everything but the installation itself
+                verdicts = watch(rules, true[a:b], seen[a:b], spread[a:b], expected[a:b], doubt[a:b])
+                alarm = alarm or any(v in ALARMS for v in verdicts)
+            rows.append({"place": place.name, "seconds": seconds, "offset": rules.offset, "false_alarm": alarm})
+    return rows
 
 
 def main() -> None:
-    demo = Config()
-    camera = FixedCamera(demo.camera_seed, top=TOP, unit="bar", tilt=demo.camera_tilt, hard=demo.camera_dirt)
-    story = Story.load(demo.story)
-    reader = OnnxGaugeReader(paths.CODE / "models" / "reader.onnx")
-    model = OnnxPlantModel(paths.CODE / "models" / "plant.onnx", paths.CODE / "models" / "plant.json")
-    plant, loop, rows = Plant(story, camera), [], []
-    for _ in range(story.calm_end):
-        loop.append(Pair(reader.see(open_picture(plant.picture())), plant.now.screen[WATCHED]))
-        rows.append([plant.now.screen[name] for name in model.sensors])
-        plant.tick()
-    past = np.array(rows[-59:] + rows, np.float32)
-    expected = [model.expect(past[i : i + 60]) for i in range(len(rows))]
+    reader, plant = Reader("vit-tiny", workers=1), score_plant.load()
+    calm = plant_data.load("train4")
+    values = plant.standard(calm)
+    jobs = []
+    for number, place in enumerate(PLACES):
+        low = 50_000 + number * 20_000
+        high = low + HOURS * 3600
+        true = calm.column(plant_data.PRESSURE)[low:high].astype(np.float64)
+        jobs.append(
+            (place, reader.read(place, true, "normal"), true)
+            + score_plant.pressure_guess(plant, values, np.arange(low, high))
+        )
+    with mp.get_context("spawn").Pool(3) as pool:
+        rows = [row for some in pool.starmap(installed, jobs, 1) for row in some]
     out = {}
     for seconds in LENGTHS:
-        starts = range(0, len(loop), len(loop) // STARTS)
-        sites = [measure(NEW, [loop[(a + i) % len(loop)] for i in range(seconds)]) for a in starts]
-        offsets = [s.offset for s in sites]
+        some = [r for r in rows if r["seconds"] == seconds]
+        false = {p.name: sum(r["false_alarm"] for r in some if r["place"] == p.name) for p in PLACES}
         out[str(seconds)] = {
-            "installations": len(sites),
-            "with_false_alarm": sum(not quiet(s, loop, expected) for s in sites),
-            "offset_from": min(offsets),
-            "offset_to": max(offsets),
+            "installations": len(some),
+            "with_false_alarm": sum(false.values()),
+            "by_place": false,
+            "offset_from": round(min(r["offset"] for r in some), 4),
+            "offset_to": round(max(r["offset"] for r in some), 4),
         }
-        print(seconds, "seconds:", out[str(seconds)], flush=True)
-    (paths.CODE / "ml" / "results" / "install.json").write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps(out, indent=1))
+    (paths.RESULTS / "install.json").write_text(json.dumps(out, indent=1) + "\n")
 
 
 if __name__ == "__main__":

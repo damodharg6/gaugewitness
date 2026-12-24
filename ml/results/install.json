@@ -1,20 +1,58 @@
 {
  "60": {
-  "installations": 10,
-  "with_false_alarm": 8,
-  "offset_from": -0.01564,
-  "offset_to": 0.01664
+  "installations": 72,
+  "with_false_alarm": 12,
+  "by_place": {
+   "clean, from the front": 2,
+   "clean, small angle": 0,
+   "from the side": 0,
+   "scratched and grey": 0,
+   "dirty glass": 0,
+   "dark and dirty": 10
+  },
+  "offset_from": -0.0347,
+  "offset_to": 0.0279
  },
  "120": {
-  "installations": 10,
-  "with_false_alarm": 8,
-  "offset_from": -0.01492,
-  "offset_to": 0.01615
+  "installations": 72,
+  "with_false_alarm": 11,
+  "by_place": {
+   "clean, from the front": 0,
+   "clean, small angle": 0,
+   "from the side": 0,
+   "scratched and grey": 0,
+   "dirty glass": 0,
+   "dark and dirty": 11
+  },
+  "offset_from": -0.0329,
+  "offset_to": 0.0276
  },
  "300": {
-  "installations": 10,
-  "with_false_alarm": 0,
-  "offset_from": 0.01151,
-  "offset_to": 0.01151
+  "installations": 72,
+  "with_false_alarm": 12,
+  "by_place": {
+   "clean, from the front": 1,
+   "clean, small angle": 0,
+   "from the side": 0,
+   "scratched and grey": 0,
+   "dirty glass": 0,
+   "dark and dirty": 11
+  },
+  "offset_from": -0.0279,
+  "offset_to": 0.0229
+ },
+ "600": {
+  "installations": 72,
+  "with_false_alarm": 11,
+  "by_place": {
+   "clean, from the front": 0,
+   "clean, small angle": 0,
+   "from the side": 0,
+   "scratched and grey": 0,
+   "dirty glass": 0,
+   "dark and dirty": 11
+  },
+  "offset_from": -0.0241,
+  "offset_to": 0.0203
  }
 }

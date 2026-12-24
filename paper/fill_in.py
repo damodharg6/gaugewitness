@@ -164,6 +164,17 @@ def judge(rows: Rows) -> dict[str, str]:
     }
 
 
+def install(data: dict[str, Any]) -> dict[str, str]:
+    used, longer = data["300"], data["600"]
+    return {
+        "InstallRuns": str(used["installations"]),
+        "InstallFalse": str(used["with_false_alarm"]),
+        "InstallDark": str(used["by_place"]["dark and dirty"]),
+        "InstallShort": str(data["60"]["with_false_alarm"]),
+        "InstallLonger": str(longer["with_false_alarm"]),
+    }
+
+
 def plant(data: dict[str, Any]) -> dict[str, str]:
     alone, network = data["methods"]["transformer"], data["network"]
     return {
@@ -204,6 +215,7 @@ def main() -> None:
         **plant(read("plant")),
         **judge(json.loads((RESULTS / "judge.json").read_text())),
         **advice(read("advice"), read("reports")),
+        **install(read("install")),
         "SystemFreeze": str(read("e2e")["freeze"]["alarm_after"]),
     }
     lines = ["% Written by fill_in.py from the measured files. Do not edit."]

@@ -10,7 +10,7 @@ import type { GaugeReader, PlantModel, Seen } from "./networks";
 import { Plant, TOP, WATCHED, type Story } from "./plant";
 
 export const KEEP = 180; // seconds in the chart
-// The reader's small error depends on where the needle stands, so the pictures come from five minutes
+// The reader's small error depends on where the needle stands, so one minute would not be enough here
 const INSTALL_SECONDS = 300;
 const INSTALL_EVERY = 15;
 const SMALLEST_ERROR = 0.02; // bar

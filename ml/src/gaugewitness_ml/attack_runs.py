@@ -157,9 +157,9 @@ class Reader:
         return Installed(face, settings(true, film.pressure(face)[0]))
 
 
-def settings(true: Floats, seen: Floats) -> Settings:
+def settings(true: Floats, seen: Floats, seconds: int = INSTALL) -> Settings:
     off = (seen - true)[np.isfinite(seen)]
-    if len(off) < INSTALL / 2:
+    if len(off) < seconds / 2:
         raise ValueError("the camera cannot read this gauge")
     offset = float(np.median(off))
     usual = float(1.4826 * np.median(np.abs(off - offset)))

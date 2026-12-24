@@ -44,7 +44,8 @@ reading with its uncertainty. A sequential test compares this reading with the r
 transformer trained on normal running of the other sensors votes on which of the two is more plausible. We replay
 recordings of a real boiler and turbine test plant with real attacks, draw the gauge that a camera would have seen, and
 change the reported value. In \AttackRuns{} runs with six camera positions, \AttackFound{} lies were found, with a median
-delay of \AttackDelay{} seconds, and \FalseAlarms{} false alarms occurred in \NormalHours{} hours of normal running.
+delay of \AttackDelay{} seconds, and \FalseAlarms{} false alarms occurred in \NormalHours{} hours of normal running
+with one installation of each camera. When the installation was repeated at other moments, \InstallFalse{} of \InstallRuns{} led to a false alarm later.
 The same transformer without the camera found \PlantOnlyFound{} attacks. The liar was named in \ForgedNamed{} of \ForgedRuns{} runs on a
 normally running plant, but only in \HiddenNamed{} of \HiddenRuns{} with a real attack behind the lie. On \RealPhotos{} photographs of real gauges, the
 median reading error is \RealMarkedMedian{} of the scale when the scale has been marked once, and \RealMedian{} when it
@@ -165,9 +166,8 @@ the scale points over several pictures is stored. From then on only the tip is t
 have a second use: if the points in a picture lie more than 5\,\% of its width away from them, somebody has moved
 the camera or the gauge, and the reading is refused. The installation also compares the needle with the screen while
 the plant is known to be healthy. This gives a constant offset $b$ and the usual difference $\sigma_g$. Both stay fixed,
-since a value that adapts by itself could be led away slowly. The comparison takes five minutes, because the small error of
-the reader depends on where the needle stands. When our complete system compared for one minute only, 8 of 10 installations
-later blamed a healthy camera.
+since a value that adapts by itself could be led away slowly. The comparison takes five minutes. Its weak point is that the
+small error of the reader depends on where the needle stands, which Section~\ref{sec:attack-results} measures.
 
 \subsection{The plant model}
 
@@ -262,6 +262,7 @@ such as kitchen scales with a full circle. With a scale marked once, as in an in
 \RealMarkedMedian{}. Points marked by a person give \PersonMedian{}, which is the best that geometry can reach on these labels.
 
 \subsection{Attacks}
+\label{sec:attack-results}
 
 \begin{table}[t]
 \caption{Attacks on the screen, each seen by six cameras. Delay: median seconds from the start of the attack to the alarm.}
@@ -304,6 +305,13 @@ Position & Read & Error (bar) & Found & False alarms\\
 Table~\ref{tab:places} separates the camera positions. In normal running, 95\,\% of the errors stayed below
 \PlaceErrorLow{} to \PlaceErrorHigh{}\,bar, far less than the smallest constant lie of 0.15\,bar. When the screen was right and the camera saw
 an old film, the camera was named in \FaultNamed{} of \FaultRuns{} runs and the screen wrongly in \FaultWrong{}.
+
+The table uses one installation of each camera. To see how much depends on this moment, we installed each camera again at
+12 moments of its two calm hours and let it watch the rest of them. Of \InstallRuns{} installations, \InstallFalse{} led to at least one
+false alarm, \InstallDark{} of them with the dark and dirty picture. Its reader sees about 0.02\,bar too much when the needle stands
+high, and an offset measured at a low pressure does not contain this error. Time alone does not help: with one minute
+instead of five the number was \InstallShort{}, with ten minutes \InstallLonger{}. One constant offset cannot correct an error that changes with the needle; an offset
+for several places of the needle is future work.
 
 \subsection{Plant model}
 

@@ -45,7 +45,19 @@ def names(rows: Rows, kind: str) -> dict[str, int]:
     return {**counts, "open": some.count(None)}
 
 
-def attack_facts(data: dict[str, Any], plant: dict[str, Any]) -> dict[str, Any]:
+def again(data: dict[str, Any]) -> dict[str, Any]:
+    """Every camera installed again at many moments, for five minutes: how many of them raised a false alarm later?"""
+    some = data["300"]
+    worst = max(some["by_place"], key=lambda place: some["by_place"][place])
+    return {
+        "installations": some["installations"],
+        "false": some["with_false_alarm"],
+        "worst": worst,
+        "worst_false": some["by_place"][worst],
+    }
+
+
+def attack_facts(data: dict[str, Any], plant: dict[str, Any], install: dict[str, Any]) -> dict[str, Any]:
     rows: Rows = data["runs"]
     found = [r for r in rows if r["after"] is not None]
     alone = {r["run"]: r["after_plant_only"] is not None for r in rows}
@@ -72,6 +84,7 @@ def attack_facts(data: dict[str, Any], plant: dict[str, Any]) -> dict[str, Any]:
         "false_without_camera": round(plant["methods"]["transformer"]["false_per_day"]),
         "hours": sum(p["hours"] for p in data["normal"]),
         "false_alarms": sum(p["false_alarms"] for p in data["normal"]),
+        "again": again(install),
         "kinds": kinds,
         "places": [
             {
@@ -112,7 +125,7 @@ def percent(value: float, digits: int = 1) -> str:
 
 def table(attacks: dict[str, Any], reader: dict[str, Any], advice: dict[str, Any]) -> str:
     used, search = reader["readers"][0], advice["final"]["words and meaning"]
-    calm, hidden = attacks["names"]["calm"], attacks["names"]["hidden"]
+    calm, hidden, new = attacks["names"]["calm"], attacks["names"]["hidden"], attacks["again"]
     lines = [
         "| | |",
         "|---|---|",
@@ -123,7 +136,9 @@ def table(attacks: dict[str, Any], reader: dict[str, Any], advice: dict[str, Any
         f"| The screen named as the liar while the plant ran normally | {calm['screen']} of {calm['runs']} |",
         f"| The same with a real attack hidden behind the lie | {hidden['screen']} of {hidden['runs']}; "
         f"left open {hidden['open']} times, camera wrongly blamed {hidden['camera']} times |",
-        f"| False alarms | {attacks['false_alarms']} in {attacks['hours']:g} hours of normal running |",
+        f"| False alarms | {attacks['false_alarms']} in {attacks['hours']:g} hours of normal running, each camera "
+        f"installed once. When we installed them again at other moments, {new['false']} of {new['installations']} "
+        f"installations led to a false alarm later, {new['worst_false']} of them with the camera “{new['worst']}” |",
         f"| The same attacks without the camera | {attacks['without_camera']} of {attacks['different']} found, "
         f"but as an alarm of its own, this model raises {attacks['false_without_camera']} false ones a day |",
         f"| Reading error on {reader['photos']} photographs of real gauges | {percent(used['marked'])} of the scale, "
@@ -135,7 +150,7 @@ def table(attacks: dict[str, Any], reader: dict[str, Any], advice: dict[str, Any
 
 
 def main() -> None:
-    attacks, reader = attack_facts(read("attacks"), read("plant")), reader_facts(read("reader"))
+    attacks, reader = attack_facts(read("attacks"), read("plant"), read("install")), reader_facts(read("reader"))
     WEBSITE.write_text(json.dumps({"attacks": attacks, "reader": reader}, indent=1, ensure_ascii=False) + "\n")
     text, many = BLOCK.subn(
         lambda found: found[1] + table(attacks, reader, read("advice")) + found[2], README.read_text()

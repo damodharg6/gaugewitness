@@ -24,6 +24,12 @@
   "false_without_camera": 37,
   "hours": 12.0,
   "false_alarms": 0,
+  "again": {
+   "installations": 72,
+   "false": 12,
+   "worst": "dark and dirty",
+   "worst_false": 11
+  },
   "kinds": [
    {
     "title": "Real attack, screen frozen",
