@@ -45,20 +45,31 @@ flowchart TB
    turns the points into a reading, so a person can check it with a ruler. An unsure picture counts as *not readable*.
 2. **Compare.** One wrong second means nothing. A difference that stays adds up until it is an alarm.
 3. **Name.** A second transformer has learned how the sensors of the plant move together. After an alarm it says which
-   side fits: the needle or the screen. It cannot raise an alarm alone.
+   side fits: the needle or the screen. If its value fits neither, it has no vote. It cannot raise an alarm alone.
 4. **Explain.** The report quotes passages from the FBI and CISA advisory, NIST SP 800-82 and MITRE ATT&CK. A small local
    language model may phrase the steps. A program throws the text away if one number or one source is wrong.
 
 ## How well it works
 
 <!-- measured:begin -->
+| | |
+|---|---|
+| False screens found | **252 of 252** (42 attacks, each seen by 6 cameras from clean to dirty) |
+| Time from the start of the lie to the alarm | **5 seconds**, median; 78 seconds in the slowest case |
+| The screen named as the liar while the plant ran normally | 168 of 168 |
+| The same with a real attack hidden behind the lie | 39 of 84; left open 31 times, camera wrongly blamed 14 times |
+| False alarms | 0 in 12 hours of normal running |
+| The same attacks without the camera | 38 of 42 found, but as an alarm of its own, this model raises 37 false ones a day |
+| Reading error on 143 photographs of real gauges | 1.3 % of the scale, median, if a person marked the scale once; 3.7 % if nobody did |
+| Right advice among the first five | 60 % of 48 questions that were kept for the last test |
 <!-- measured:end -->
 
 `make results` writes this table from the files in [`ml/results`](ml/results). The [paper](paper/gaugewitness.pdf) has
 all numbers. It is written in the IEEE format and has not been reviewed or published.
 
 **What is simulated:** the sensor values are recordings of a real plant with real attacks, but nobody filmed its gauge.
-So the camera pictures are drawn from the recorded pressure, and the lie on the screen is ours. The reader was also
+So the camera pictures are drawn from the recorded pressure, and the lie on the screen is ours. The control room on the
+website plays an attack in which the liar can be named; the table counts all of them. The reader was also
 tested on photographs of real gauges.
 
 ## What is different here
@@ -154,6 +165,7 @@ More: [system design](docs/system-design.md), [threat model](docs/threat-model.m
 - It protects only values that have a gauge on site.
 - Glare, dirt and a steep angle cost accuracy. Without a readable picture for 30 seconds it reports that it is blind.
 - A lie smaller than the camera can see stays unseen.
+- During a real attack it often cannot say who is wrong, and sometimes it blames the camera. The alarm comes anyway.
 - Somebody who stands at the gauge can put a false one in front of the camera.
 - It warns people. It does not stop the attack.
 
