@@ -41,11 +41,12 @@ data of that network then judge a lie with other values that may be lies too. Ma
 next to their sensors. This paper describes GaugeWitness, which points a camera at such a gauge and compares its needle
 with the control screen. A vision transformer marks seven points on the dial, and plain geometry turns them into a
 reading with its uncertainty. A sequential test compares this reading with the reported value. When the two disagree, a
-transformer trained on normal running of the other sensors decides which of the two is more plausible. We replay
+transformer trained on normal running of the other sensors votes on which of the two is more plausible. We replay
 recordings of a real boiler and turbine test plant with real attacks, draw the gauge that a camera would have seen, and
 change the reported value. In \AttackRuns{} runs with six camera positions, \AttackFound{} were found, with a median
 delay of \AttackDelay{} seconds, and \FalseAlarms{} false alarms occurred in \NormalHours{} hours of normal running.
-The same transformer without the camera found \PlantOnlyFound{}. On \RealPhotos{} photographs of real gauges, the
+The same transformer without the camera found \PlantOnlyFound{} attacks. The liar was named in \ForgedNamed{} of \ForgedRuns{} runs on a
+normally running plant, but only in \HiddenNamed{} of \HiddenRuns{} with a real attack behind the lie. On \RealPhotos{} photographs of real gauges, the
 median reading error is \RealMarkedMedian{} of the scale when the scale has been marked once, and \RealMedian{} when it
 has not. The combination of camera and plant has been tested only in simulation. Code, trained networks and measurement
 scripts are public.
@@ -102,7 +103,7 @@ the comparison.
 
 \emph{Cameras as security sensors.} ViSTR-GP estimates the state of a robot from an overhead camera and compares it with
 the encoder values~\cite{vistrgp2025}. The setting is one moving arm. We look at slow process values, where a gauge
-already exists and a learned model of the other sensors can say which side is wrong.
+already exists and a learned model of the other sensors can sometimes say which side is wrong.
 
 \section{Threat Model}
 
@@ -189,12 +190,13 @@ value $e_n$ of the plant model votes with a memory of about 20 seconds:
 \begin{equation}
 B_n=0.95\,B_{n-1}+\operatorname{clip}\!\left(\frac{|e_n-x_n|-|e_n-y_n|}{\sigma_{e,n}},\,-1.5,\,1.5\right).
 \end{equation}
+A witness who fits neither side has no vote: the clipped term counts only while $e_n$ is within one $\sigma_{e,n}$ of $x_n$ or $y_n$.
 $B_n\ge16$ blames the screen and $B_n\le-16$ the camera. In between, the alarm says that the two disagree and that somebody
 has to look. In a fast change, the plant model is further off than it states and can support a frozen screen for some
-seconds. Its stated $\sigma_{e,n}$ therefore counts as at least 0.03~bar. We chose this value and the limit of 16 on the
+seconds. Its stated $\sigma_{e,n}$ therefore counts as at least 0.03~bar. We chose this value, the limit of 16 and the condition for a vote on the
 fourth normal recording with \JudgeAlarms{} simulated alarms: the fewest wrong names among all settings that name the
-liar within 15 seconds of the alarm. Compared with $\sigma_{e,n}$ as stated and a limit of 4, they
-reduced the alarms that ever blamed the wrong side from \JudgeHasty{} to \JudgePatient. The plant model alone never raises
+liar within 15 seconds of the alarm. With $\sigma_{e,n}$ as stated and a limit of 4, \JudgeHasty{} alarms
+blamed the wrong side at some time, without the condition for a vote \JudgePatient{}, and with it \JudgeStrict. The plant model alone never raises
 an alarm. Thirty seconds without a reading, or with bit-for-bit equal pictures, are reported as a blind camera.
 
 \subsection{The report}
@@ -251,7 +253,7 @@ Backbone & M par. & med. & $\le$2\% & med. & $\le$5\% & med. & med.\\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:reader} compares the readers. \ReaderText{} The gap between drawn and real pictures is large. On the check photographs
+Table~\ref{tab:reader} gives the errors on drawn and on real pictures. The gap between drawn and real pictures is large. On the check photographs
 the pivot and the tip are mostly right, and the scale points fail on instruments that a plant gauge does not resemble,
 such as kitchen scales with a full circle. With a scale marked once, as in an installation, the median error is
 \RealMarkedMedian{}. Points marked by a person give \PersonMedian{}, which is the best that geometry can reach on these labels.
@@ -273,8 +275,13 @@ Attack & Runs & Found & Delay & Screen named & No camera\\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:attacks} shows the runs. \AttackText{} The last column uses the plant transformer without a camera, with a limit set so
-that it stays quiet on the fourth normal recording. \PlantOnlyText{}
+Table~\ref{tab:attacks} shows the runs. All \AttackFound{} of \AttackRuns{} raised an alarm, half of them within \AttackDelay{}\,s. The name of
+the liar is the harder part. On a normally running plant the screen was named in \ForgedNamed{} of \ForgedRuns{} runs. With a real attack
+behind the lie it was named in \HiddenNamed{} of \HiddenRuns{}, the question stayed open in \HiddenOpen{}, and the last name was wrongly the
+camera in \HiddenWrong{}. A real attack moves the plant in ways that the plant transformer never saw in training. Its expected
+pressure then lies between screen and needle and fits neither. The last column uses the plant transformer without a camera, with a limit set so
+that it stays quiet on the fourth normal recording. It finds \PlantOnlyFound{} different attacks. The camera adds
+the others, needs no model of the plant for its alarm, and shows a picture that an operator can check directly.
 
 \begin{table}[t]
 \caption{Camera positions. Read: share of seconds with a trusted reading. Error: 95th percentile in normal running after the installation.}
@@ -291,8 +298,9 @@ Position & Read & Error (bar) & Found & False alarms\\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:places} separates the camera positions. \PlaceText{} When the screen was right and the camera saw an old film, the
-camera was named in \FaultNamed{} of \FaultRuns{} runs.
+Table~\ref{tab:places} separates the camera positions. In normal running, 95\,\% of the errors stayed below
+\PlaceErrorLow{} to \PlaceErrorHigh{}\,bar, far less than the smallest constant lie of 0.15\,bar. When the screen was right and the camera saw
+an old film, the camera was named in \FaultNamed{} of \FaultRuns{} runs and the screen wrongly in \FaultWrong{}.
 
 \subsection{Plant model}
 
@@ -318,16 +326,17 @@ The chain from camera to verdict was tested with drawn pictures of a real pressu
 that we did not draw. The plant is a test plant, and only one pressure was watched. Seven real attacks moved this pressure
 openly; the hiding on top of them is ours. A lie smaller than the camera can see stays unseen. The method needs a gauge at the
 place of the value, and it protects nothing else. The rule that raises the alarm was fixed before the runs on the two test days. The
-rule that names the liar was not: it blamed the camera in one real attack of the first test day, so we changed it once, and
-chose its new values on a normal recording. The same first runs showed that our simulated freeze repeated the last climb
+rule that names the liar was not. It blamed the camera in real attacks of the test days, so we changed it twice, and chose
+its new values on a normal recording each time. Before the last change it blamed the camera first in \EarlierBlamedFirst{} of the \HiddenRuns{}
+hidden runs and named the screen in \EarlierNamed{}; now these numbers are \HiddenBlamedFirst{} and \HiddenNamed{}. The same first runs showed that our simulated freeze repeated the last climb
 of the pressure, which we corrected. The naming results are therefore less independent than the alarms. Only one reader was trained per backbone, so small
 differences in Table~\ref{tab:reader} may be chance.
 
 \section{Conclusion}
 
 A gauge that is already on the pipe can serve as a witness that an attacker in the network cannot reach. A small vision
-transformer reads it well enough in simulation to expose false screen values in seconds, and a model of the other sensors
-can often tell which side is wrong. The next step is a camera in front of a real gauge of a running plant.
+transformer reads it well enough in simulation to expose false screen values in seconds. A model of the other sensors tells
+reliably which side is wrong while the plant runs normally, and often not during a real attack. The next step is a camera in front of a real gauge of a running plant.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

@@ -84,8 +84,11 @@ def readers(data: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def attacks(data: dict[str, Any]) -> dict[str, str]:
+def attacks(data: dict[str, Any], earlier: Rows) -> dict[str, str]:
+    """`earlier` holds the same runs, judged with the naming rule before the last change."""
     rows: Rows = data["runs"]
+    hidden = [r for r in rows if r["kind"] == "hidden"]
+    forged = [r for r in rows if r["kind"] == "forged"]
     found = [r for r in rows if r["after"] is not None]
     lines = []
     for name, title in RUNS.items():
@@ -109,12 +112,19 @@ def attacks(data: dict[str, Any]) -> dict[str, str]:
         "AttackFound": str(len(found)),
         "AttackShare": percent(len(found) / len(rows), 0),
         "AttackDelay": middle(r["after"] for r in found),
-        "AttackNamed": str(sum(r["named"] == "screen_false" for r in found)),
-        "AttackWrongName": str(sum(r["named"] == "camera_wrong" for r in found)),
-        "AttackBlamedFirst": str(sum(r["camera_blamed_first"] for r in rows)),
+        "ForgedRuns": str(len(forged)),
+        "ForgedNamed": str(sum(r["named"] == "screen_false" for r in forged)),
+        "HiddenRuns": str(len(hidden)),
+        "HiddenNamed": str(sum(r["named"] == "screen_false" for r in hidden)),
+        "HiddenOpen": str(sum(r["named"] is None for r in hidden)),
+        "HiddenWrong": str(sum(r["named"] == "camera_wrong" for r in hidden)),
+        "HiddenBlamedFirst": str(sum(r["camera_blamed_first"] for r in hidden)),
+        "EarlierNamed": str(sum(r["named"] == "screen_false" for r in earlier if r["kind"] == "hidden")),
+        "EarlierBlamedFirst": str(sum(r["camera_blamed_first"] for r in earlier if r["kind"] == "hidden")),
         "PlantOnlyFound": of(sum(v is not None for v in alone.values()), len(alone)),
         "FaultNamed": str(sum(r["named"] == "camera_wrong" for r in faults)),
         "FaultRuns": str(len(faults)),
+        "FaultWrong": str(sum(r["named"] == "screen_false" for r in faults)),
         **places(rows, data["normal"]),
     }
 
@@ -132,22 +142,25 @@ def places(rows: Rows, normal: Rows) -> dict[str, str]:
         lines.append(" & ".join((place["place"].capitalize(), *cells)) + r"\\")
     return {
         "PlaceRows": "\n".join(lines),
+        "PlaceErrorLow": f"{min(p['p95_error_bar'] for p in normal):.3f}",
+        "PlaceErrorHigh": f"{max(p['p95_error_bar'] for p in normal):.3f}",
         "FalseAlarms": str(sum(p["false_alarms"] for p in normal)),
         "NormalHours": f"{sum(p['hours'] for p in normal):g}",
     }
 
 
 def judge(rows: Rows) -> dict[str, str]:
-    """How patience with the name was chosen: hasty is the first limit that we had, patient the one in use."""
+    """How the naming rule was chosen: hasty is the first one that we had, then came patient, and strict is in use."""
 
-    def total(error: float, limit: float, key: str) -> str:
-        row = next(r for r in rows if r["belief_limit"] == limit and r["plant_error"] == error)
+    def total(error: float, limit: float, fits: float | None, key: str) -> str:
+        row = next(r for r in rows if (r["plant_error"], r["belief_limit"], r["fits"]) == (error, limit, fits))
         return str(sum(lie[key] for lie in row["lies"].values()))
 
     return {
-        "JudgeAlarms": total(0.03, 16, "alarms"),
-        "JudgeHasty": total(0.0001, 4, "wrong_name_at_some_time"),
-        "JudgePatient": total(0.03, 16, "wrong_name_at_some_time"),
+        "JudgeAlarms": total(0.03, 16, 1, "alarms"),
+        "JudgeHasty": total(0.0001, 4, None, "wrong_name_at_some_time"),
+        "JudgePatient": total(0.03, 16, None, "wrong_name_at_some_time"),
+        "JudgeStrict": total(0.03, 16, 1, "wrong_name_at_some_time"),
     }
 
 
@@ -187,7 +200,7 @@ def advice(data: dict[str, Any], written: dict[str, Any]) -> dict[str, str]:
 def main() -> None:
     macros = {
         **readers(read("reader")),
-        **attacks(read("attacks")),
+        **attacks(read("attacks"), read("attacks-earlier-rule")["runs"]),
         **plant(read("plant")),
         **judge(json.loads((RESULTS / "judge.json").read_text())),
         **advice(read("advice"), read("reports")),
