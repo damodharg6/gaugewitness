@@ -34,6 +34,7 @@ const BLIND = 30;
 const PLANT_ERROR = 0.03;
 const BELIEF_LIMIT = 16;
 const BELIEF_MEMORY = 0.95;
+const FITS = 1; // doubts
 
 const ALARMS: ReadonlySet<Verdict> = new Set(["screen_false", "camera_wrong", "unclear"]);
 export const isAlarm = (verdict: Verdict) => ALARMS.has(verdict);
@@ -81,8 +82,11 @@ export class Judge {
       this.belief *= BELIEF_MEMORY;
       return;
     }
-    const nearer = Math.abs(now.plant - now.screen) - Math.abs(now.plant - needle);
-    const favour = nearer / Math.max(now.plantSigma, PLANT_ERROR);
+    const toScreen = Math.abs(now.plant - now.screen);
+    const toNeedle = Math.abs(now.plant - needle);
+    const doubt = Math.max(now.plantSigma, PLANT_ERROR);
+    // A witness who fits neither side supports nobody, even if one side is a little nearer
+    const favour = Math.min(toScreen, toNeedle) <= FITS * doubt ? (toScreen - toNeedle) / doubt : 0;
     this.belief = this.belief * BELIEF_MEMORY + Math.max(-1.5, Math.min(1.5, favour));
   }
 

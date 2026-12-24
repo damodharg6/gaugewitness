@@ -3,15 +3,15 @@ import type { Fault, Lie } from "../core/tamper";
 import type { Room, Snapshot } from "./room";
 
 const LIES: Record<Lie, [name: string, what: string]> = {
-  freeze: ["Freeze it", "The number stops. Behind it, the pressure climbs as in the real attack of 12 August 2022."],
-  replay: ["Play old values", "The last calm minutes are shown again while the pressure climbs."],
+  freeze: ["Freeze it", "The number stops. Behind it, the pressure falls as in the real attack of 17 August 2022."],
+  replay: ["Play old values", "The last calm minutes are shown again while the pressure falls."],
   shift: ["Show 0.3 bar less", "The number still moves, but it is always too low."],
   drift: ["Drift away slowly", "The number leaves the truth by 0.1 bar a minute."],
   scale: ["Show only 80 %", "Every value is a fifth too small."],
 };
 
 const FAULTS: Record<Fault, [name: string, what: string]> = {
-  old_film: ["Play an old film", "The camera sees yesterday’s needle while the real pressure climbs."],
+  old_film: ["Play an old film", "The camera sees yesterday’s needle while the real pressure falls."],
   still: ["Freeze its picture", "The same picture arrives again and again."],
   covered: ["Cover the lens", "Something hangs in front of the camera."],
 };

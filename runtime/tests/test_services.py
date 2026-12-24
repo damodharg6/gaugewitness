@@ -1,6 +1,6 @@
 import asyncio
 import io
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from typing import Any
 
 import httpx
@@ -61,12 +61,14 @@ class _Reader:
 class _Model:
     sensors: Sequence[str] = ("P", "T")
 
-    def __init__(self, value: float) -> None:
-        self.value = value
+    """Knows the pressure from the other sensors: one value for each second that it is asked."""
+
+    def __init__(self, values: Iterable[float]) -> None:
+        self.values = iter(values)
 
     def expect(self, past: NDArray[np.float32]) -> Expected:
         assert past.shape == (5, 2)
-        return Expected(self.value, 0.05)
+        return Expected(next(self.values), 0.05)
 
 
 SURE = [0.004] * 7
@@ -109,8 +111,8 @@ def test_the_tap_leaves_out_values_that_are_not_numbers() -> None:
     assert asyncio.run(Tap(Source(), MemoryBus()).look(3)).values == {"P": 1.2}
 
 
-async def _run_bench(screen: list[float], needle: list[float | None], expected: float) -> list[Finding]:
-    bench = Bench(SITE, _Model(expected), MemoryBus(), window=5)
+async def _run_bench(screen: list[float], needle: list[float]) -> list[Finding]:
+    bench = Bench(SITE, _Model(needle[4:]), MemoryBus(), window=5)
     out = []
     for i, (s, n) in enumerate(zip(screen, needle, strict=True), 1):
         bench.gauge(Gauge(i, n, 0.01, f"{i}"))
@@ -122,7 +124,7 @@ async def _run_bench(screen: list[float], needle: list[float | None], expected: 
 
 def test_a_lie_on_the_screen_is_named() -> None:
     needle = [1.1] * 20 + [1.1 + 0.02 * i for i in range(30)]
-    found = asyncio.run(_run_bench([1.1] * 50, list(needle), 1.6))
+    found = asyncio.run(_run_bench([1.1] * 50, needle))
     assert {f.verdict for f in found[:20]} == {"agree"}
     assert found[-1].verdict == "screen_false"
 

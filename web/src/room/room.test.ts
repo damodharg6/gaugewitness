@@ -41,7 +41,7 @@ const reader: GaugeReader = {
   },
 };
 
-/** Knows the pressure from the turbine side, as long as nobody touches it: here it always says 1.6 after a push. */
+/** Knows the pressure from the other sensors. */
 const model = (value: () => number): PlantModel => ({ window: 60, expect: async () => ({ value: value(), sigma: 0.05 }) });
 
 async function run(room: Room, seconds: number): Promise<string[]> {
@@ -62,7 +62,7 @@ describe("control room", () => {
   });
 
   it("finds a frozen screen, names it and writes it down", async () => {
-    const room = make(() => 1.6);
+    const room: Room = make(() => room["plant"].now.real);
     await run(room, 30);
     room.attack("freeze");
     const verdicts = await run(room, 60);
@@ -76,7 +76,7 @@ describe("control room", () => {
   });
 
   it("says so if the camera is shown an old film", async () => {
-    const room = make(() => 1.6);
+    const room: Room = make(() => room["plant"].now.real);
     await run(room, 30);
     room.break("old_film");
     expect((await run(room, 90)).at(-1)).toBe("camera_wrong");

@@ -148,7 +148,7 @@ await say("Now we are the hacker. We freeze the number on the screen.");
 await play(1.6);
 await click(page.locator(".mushroom button"));
 await play(1.4);
-await say("The real pressure climbs. The screen shows nothing.");
+await say("The real pressure falls. The screen shows nothing.");
 await show(wall, 1);
 await until("screen_false", 25);
 await say("But a camera reads the needle, and the alarm goes off.");

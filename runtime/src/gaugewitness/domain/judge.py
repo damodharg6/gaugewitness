@@ -49,6 +49,7 @@ class Settings:
     plant_error: float = 0.03  # in a fast change the plant model is this far off, whatever sigma it states
     belief_limit: float = 16.0  # how clearly the plant model must favour one side; chosen by `tune_judge`
     belief_memory: float = 0.95
+    fits: float = 1.0  # the plant model votes only while one side is this many doubts from its value, or nearer
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,8 +124,10 @@ class Judge:
             self._belief *= self._set.belief_memory
             return
         # How much nearer the camera is to the plant model than the screen. One second alone cannot decide.
-        nearer = abs(now.plant - now.screen) - abs(now.plant - needle)
-        favour = nearer / max(now.plant_sigma, self._set.plant_error)
+        to_screen, to_needle = abs(now.plant - now.screen), abs(now.plant - needle)
+        doubt = max(now.plant_sigma, self._set.plant_error)
+        # A witness who fits neither side supports nobody, even if one side is a little nearer
+        favour = (to_screen - to_needle) / doubt if min(to_screen, to_needle) <= self._set.fits * doubt else 0.0
         self._belief = self._belief * self._set.belief_memory + max(-1.5, min(1.5, favour))
 
     def _decide(self, sigmas: float) -> Verdict:

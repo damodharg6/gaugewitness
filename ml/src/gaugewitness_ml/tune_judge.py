@@ -15,6 +15,7 @@ seconds (143 wrong names in 748 alarms with 10 seconds), and with the average of
 """
 
 import json
+import math
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from typing import Any
@@ -38,6 +39,7 @@ LIES: tuple[tuple[str, Lie, float, bool], ...] = (  # name, kind, amount, whethe
 )
 ERRORS = (0.0001, 0.03, 0.06)  # bar; the first one trusts what the model says
 LIMITS = (4.0, 8.0, 12.0, 16.0, 20.0)
+FITS = (math.inf, 3.0, 2.0, 1.5, 1.0)  # doubts; the first one always lets the plant model vote
 Floats = NDArray[np.float64]
 
 
@@ -65,10 +67,15 @@ def cases() -> list[tuple[Floats, Floats, Floats, Floats]]:
     return out
 
 
-def measure(job: tuple[float, float, list[tuple[Floats, Floats, Floats, Floats]]]) -> dict[str, Any]:
-    error, limit, runs = job
-    rules = replace(Settings(gauge_error=0.02), belief_limit=limit, plant_error=error)
-    row: dict[str, Any] = {"plant_error": error, "belief_limit": limit, "lies": {}}
+def measure(job: tuple[float, float, float, list[tuple[Floats, Floats, Floats, Floats]]]) -> dict[str, Any]:
+    error, limit, fits, runs = job
+    rules = replace(Settings(gauge_error=0.02), belief_limit=limit, plant_error=error, fits=fits)
+    row: dict[str, Any] = {
+        "plant_error": error,
+        "belief_limit": limit,
+        "fits": fits if math.isfinite(fits) else None,
+        "lies": {},
+    }
     for name, kind, amount, camera in LIES:
         right = Verdict.CAMERA_WRONG if camera else Verdict.SCREEN_FALSE
         wrong = Verdict.SCREEN_FALSE if camera else Verdict.CAMERA_WRONG
@@ -99,13 +106,22 @@ def measure(job: tuple[float, float, list[tuple[Floats, Floats, Floats, Floats]]
 
 def main() -> None:
     runs = cases()
-    with ProcessPoolExecutor(3) as workers:
-        out = list(workers.map(measure, [(error, limit, runs) for error in ERRORS for limit in LIMITS]))
+    settings = [(error, limit, math.inf) for error in ERRORS for limit in LIMITS]
+    settings += [(0.03, limit, fits) for fits in FITS[1:] for limit in LIMITS]
+    with ProcessPoolExecutor(4) as workers:
+        out = list(workers.map(measure, [(*setting, runs) for setting in settings]))
     for row in out:
         lies = row["lies"].values()
         total = [sum(v[k] for v in lies) for k in ("alarms", "right_name", "wrong_name_at_some_time")]
         waits = [v["seconds_from_alarm_to_name"] for v in lies]
-        print(row["plant_error"], row["belief_limit"], total, waits, [v["wrong_name_at_some_time"] for v in lies])
+        print(
+            row["plant_error"],
+            row["belief_limit"],
+            row["fits"],
+            total,
+            waits,
+            [v["wrong_name_at_some_time"] for v in lies],
+        )
     (paths.RESULTS / "judge.json").write_text(json.dumps(out, indent=1) + "\n")
 
 

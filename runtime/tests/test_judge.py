@@ -44,6 +44,16 @@ def test_a_stuck_needle_is_blamed_on_the_camera_side() -> None:
     assert watch(judge, looks)[-1].verdict is Verdict.CAMERA_WRONG
 
 
+def test_a_plant_model_that_fits_neither_side_names_nobody() -> None:
+    judge = Judge(SETTINGS)
+    watch(judge, calm(60))
+    # A frozen screen in a fast climb: the model hangs between both, a little nearer to the lie
+    opinions = watch(judge, [Look(1.12, 1.32, 0.01, 1.185, 0.015)] * 60)
+    assert opinions[-1].verdict is Verdict.UNCLEAR
+    # As soon as the model has caught up, the screen is named
+    assert watch(judge, [Look(1.12, 1.36, 0.01, 1.35, 0.015)] * 20)[-1].verdict is Verdict.SCREEN_FALSE
+
+
 def test_without_a_plant_model_there_is_an_alarm_but_no_culprit() -> None:
     judge = Judge(SETTINGS)
     opinions = watch(judge, [Look(1.1, 1.5, 0.01) for _ in range(30)])

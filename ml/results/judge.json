@@ -2,6 +2,7 @@
  {
   "plant_error": 0.0001,
   "belief_limit": 4.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -38,6 +39,7 @@
  {
   "plant_error": 0.0001,
   "belief_limit": 8.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -74,6 +76,7 @@
  {
   "plant_error": 0.0001,
   "belief_limit": 12.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -110,6 +113,7 @@
  {
   "plant_error": 0.0001,
   "belief_limit": 16.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -146,6 +150,7 @@
  {
   "plant_error": 0.0001,
   "belief_limit": 20.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -182,6 +187,7 @@
  {
   "plant_error": 0.03,
   "belief_limit": 4.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -218,6 +224,7 @@
  {
   "plant_error": 0.03,
   "belief_limit": 8.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -254,6 +261,7 @@
  {
   "plant_error": 0.03,
   "belief_limit": 12.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -290,6 +298,7 @@
  {
   "plant_error": 0.03,
   "belief_limit": 16.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -326,6 +335,7 @@
  {
   "plant_error": 0.03,
   "belief_limit": 20.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -362,6 +372,7 @@
  {
   "plant_error": 0.06,
   "belief_limit": 4.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -398,6 +409,7 @@
  {
   "plant_error": 0.06,
   "belief_limit": 8.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -434,6 +446,7 @@
  {
   "plant_error": 0.06,
   "belief_limit": 12.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -470,6 +483,7 @@
  {
   "plant_error": 0.06,
   "belief_limit": 16.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -506,6 +520,7 @@
  {
   "plant_error": 0.06,
   "belief_limit": 20.0,
+  "fits": null,
   "lies": {
    "freeze": {
     "alarms": 149,
@@ -536,6 +551,746 @@
     "right_name": 149,
     "wrong_name_at_some_time": 2,
     "seconds_from_alarm_to_name": 19.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 4.0,
+  "fits": 3.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 12,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 13,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 1,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 9,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 9,
+    "seconds_from_alarm_to_name": 0.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 8.0,
+  "fits": 3.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 11,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 8,
+    "seconds_from_alarm_to_name": 1.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 2.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 9,
+    "seconds_from_alarm_to_name": 2.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 6,
+    "seconds_from_alarm_to_name": 1.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 12.0,
+  "fits": 3.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 5,
+    "seconds_from_alarm_to_name": 2.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 5.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 6.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 5,
+    "seconds_from_alarm_to_name": 6.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 5,
+    "seconds_from_alarm_to_name": 5.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 16.0,
+  "fits": 3.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 148,
+    "wrong_name_at_some_time": 5,
+    "seconds_from_alarm_to_name": 7.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 11.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 11.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 3,
+    "seconds_from_alarm_to_name": 11.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 10.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 20.0,
+  "fits": 3.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 148,
+    "wrong_name_at_some_time": 2,
+    "seconds_from_alarm_to_name": 14.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 3,
+    "seconds_from_alarm_to_name": 17.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 17.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 3,
+    "seconds_from_alarm_to_name": 17.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 3,
+    "seconds_from_alarm_to_name": 17.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 4.0,
+  "fits": 2.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 12,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 13,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 9,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 9,
+    "seconds_from_alarm_to_name": 0.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 8.0,
+  "fits": 2.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 11,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 6,
+    "seconds_from_alarm_to_name": 1.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 2.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 9,
+    "seconds_from_alarm_to_name": 2.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 6,
+    "seconds_from_alarm_to_name": 1.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 12.0,
+  "fits": 2.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 5,
+    "seconds_from_alarm_to_name": 2.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 5.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 6.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 6.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 5,
+    "seconds_from_alarm_to_name": 5.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 16.0,
+  "fits": 2.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 148,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 7.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 11.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 11.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 2,
+    "seconds_from_alarm_to_name": 11.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 10.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 20.0,
+  "fits": 2.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 148,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 14.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 3,
+    "seconds_from_alarm_to_name": 18.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 17.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 1,
+    "seconds_from_alarm_to_name": 17.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 3,
+    "seconds_from_alarm_to_name": 17.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 4.0,
+  "fits": 1.5,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 12,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 13,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 8,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 9,
+    "seconds_from_alarm_to_name": 0.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 8.0,
+  "fits": 1.5,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 8,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 6,
+    "seconds_from_alarm_to_name": 2.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 2.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 8,
+    "seconds_from_alarm_to_name": 2.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 6,
+    "seconds_from_alarm_to_name": 1.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 12.0,
+  "fits": 1.5,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 2.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 6.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 6.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 3,
+    "seconds_from_alarm_to_name": 6.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 5,
+    "seconds_from_alarm_to_name": 5.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 16.0,
+  "fits": 1.5,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 148,
+    "wrong_name_at_some_time": 2,
+    "seconds_from_alarm_to_name": 7.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 11.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 11.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 1,
+    "seconds_from_alarm_to_name": 11.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 10.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 20.0,
+  "fits": 1.5,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 148,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 15.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 3,
+    "seconds_from_alarm_to_name": 18.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 18.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 1,
+    "seconds_from_alarm_to_name": 18.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 3,
+    "seconds_from_alarm_to_name": 17.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 4.0,
+  "fits": 1.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 6,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 11,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 8,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 7,
+    "seconds_from_alarm_to_name": 0.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 8.0,
+  "fits": 1.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 0.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 7,
+    "seconds_from_alarm_to_name": 2.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 3.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 5,
+    "seconds_from_alarm_to_name": 3.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 6,
+    "seconds_from_alarm_to_name": 1.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 12.0,
+  "fits": 1.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 2,
+    "seconds_from_alarm_to_name": 3.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 7.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 7.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 1,
+    "seconds_from_alarm_to_name": 7.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 4,
+    "seconds_from_alarm_to_name": 5.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 16.0,
+  "fits": 1.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 148,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 10.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 3,
+    "seconds_from_alarm_to_name": 13.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 13.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 1,
+    "seconds_from_alarm_to_name": 13.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 2,
+    "seconds_from_alarm_to_name": 11.0
+   }
+  }
+ },
+ {
+  "plant_error": 0.03,
+  "belief_limit": 20.0,
+  "fits": 1.0,
+  "lies": {
+   "freeze": {
+    "alarms": 149,
+    "right_name": 148,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 19.0
+   },
+   "replay": {
+    "alarms": 150,
+    "right_name": 149,
+    "wrong_name_at_some_time": 2,
+    "seconds_from_alarm_to_name": 23.0
+   },
+   "shift by -0.3 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 21.0
+   },
+   "shift by 0.15 bar": {
+    "alarms": 150,
+    "right_name": 150,
+    "wrong_name_at_some_time": 0,
+    "seconds_from_alarm_to_name": 20.0
+   },
+   "old film for the camera": {
+    "alarms": 149,
+    "right_name": 149,
+    "wrong_name_at_some_time": 2,
+    "seconds_from_alarm_to_name": 18.0
    }
   }
  }
