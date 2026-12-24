@@ -1,0 +1,15 @@
+{
+  "model": "qwen3:4b-instruct",
+  "alarms": 40,
+  "good_at_once": 33,
+  "good_after_second_try": 0,
+  "fixed_rules_used": 7,
+  "reasons": {
+    "source N does not say thisN Check if the heat exchanger pressure reading matches any oth": 12,
+    "source N does not say thisN Verify the gauge reading with a field technician using a por": 4,
+    "source N does not say thisN Check the gauge reading against the last known good value fr": 2,
+    "source N does not say thisN Verify the gauge reading with a secondary instrument or manu": 2
+  },
+  "median_seconds": 20.6,
+  "slowest_seconds": 59.4
+}
