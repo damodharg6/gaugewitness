@@ -21,9 +21,9 @@ jobs:
           node-version: "26"
       - run: make up
       - run: make install-camera
-      - run: cat deploy/site.json
+      - run: cat backend/deploy/site.json
       - run: make up
-      - run: python3 scripts/e2e.py --all
+      - run: python3 backend/scripts/e2e.py --all
       - run: docker stats --no-stream
         if: always()
       - run: docker compose logs --tail 200
@@ -33,5 +33,5 @@ jobs:
         with:
           name: measured
           path: |
-            deploy/site.json
-            ml/results/e2e.json
+            backend/deploy/site.json
+            ai/results/e2e.json

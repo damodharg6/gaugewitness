@@ -9,7 +9,7 @@ from typing import Any
 from gaugewitness_ml import paths
 
 README = paths.CODE / "README.md"
-WEBSITE = paths.CODE / "web" / "src" / "landing" / "measured.json"
+WEBSITE = paths.CODE / "frontend" / "src" / "landing" / "measured.json"
 BLOCK = re.compile(r"(<!-- measured:begin -->\n).*?(<!-- measured:end -->)", re.DOTALL)
 ATTACKS = {
     "freeze during a real attack": "Real attack, screen frozen",

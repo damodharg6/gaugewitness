@@ -4,7 +4,7 @@
 
 Do this while the plant is known to be healthy, and look at the gauge yourself: from now on, the difference that is
 measured here counts as normal. The reader's small error depends on where the needle stands, and one
-offset cannot correct that. `ml/results/install.json` counts how often it leads to a false alarm later.
+offset cannot correct that. `ai/results/install.json` counts how often it leads to a false alarm later.
 """
 
 import asyncio

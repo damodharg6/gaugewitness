@@ -10,7 +10,7 @@ We measured this. As an alarm on its own, the plant transformer finds 35 of the 
 than a linear model (25) and a principal component analysis (22). It also raises 37 false alarms a day, and nobody
 would leave such an alarm switched on. Its guess of the pressure is good enough to choose between two sides: half of the
 time it is within 0.010 bar, and 95 % of the time within 0.027 bar. The linear model is nearly as good in the usual case
-(0.011 bar) and worse in the bad ones (0.038 bar). Results: `ml/results/plant.json`.
+(0.011 bar) and worse in the bad ones (0.038 bar). Results: `ai/results/plant.json`.
 
 **How sure is sure enough?** In a fast change the plant model is about twice as far off as it says, and for some seconds
 it can support a frozen screen. Our first rule was hasty and blamed the camera. We tested 15 settings with 748 simulated

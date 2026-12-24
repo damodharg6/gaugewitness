@@ -1,7 +1,7 @@
 """Attacks the running plant and checks what the witness does. Needs `make up`; uses only Python itself.
 
-python3 scripts/e2e.py            one attack, about three minutes
-python3 scripts/e2e.py --all      every lie and every trick on the camera, half an hour; writes ml/results/e2e.json
+python3 backend/scripts/e2e.py            one attack, about three minutes
+python3 backend/scripts/e2e.py --all      all lies and tricks on the camera, half an hour; writes ai/results/e2e.json
 """
 
 import argparse
@@ -16,7 +16,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DESK, PLANT = "http://127.0.0.1:8030", "http://127.0.0.1:8031"
 CALM = {"agree", "watch"}
 # What must be named, and which names are also acceptable on the way there
@@ -137,7 +137,7 @@ def main() -> None:
     results = {kind: trick(kind, name) for kind, name in tricks.items()}
 
     if everything:
-        (ROOT / "ml" / "results" / "e2e.json").write_text(json.dumps(results, indent=1) + "\n")
+        (ROOT / "ai" / "results" / "e2e.json").write_text(json.dumps(results, indent=1) + "\n")
     opened = next(e for e in get(f"{DESK}/api/ledger?count=500") if e["body"]["event"] == "opened")
     status, picture = call(f"{DESK}/api/evidence/{opened['body']['picture']}")
     check("the picture of the alarm is kept", status == 200 and picture[:2] == b"\xff\xd8", f"{len(picture)} bytes")

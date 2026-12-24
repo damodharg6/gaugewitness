@@ -88,7 +88,7 @@ describe("report", () => {
 });
 
 describe("word search", () => {
-  const passages = JSON.parse(readFileSync("../advice/passages.json", "utf8")) as { id: number; title: string; text: string }[];
+  const passages = JSON.parse(readFileSync("../ai/advice/passages.json", "utf8")) as { id: number; title: string; text: string }[];
   const search = new WordSearch(passages.map((p) => `${p.title}. ${p.text}`));
 
   it.each(vectors.words.map((w) => [w.text, w] as const))("“%s” finds the same passages", (text, expected) => {

@@ -24,7 +24,7 @@ help: ## Show the commands
 	@grep -hE '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
 setup: ## Create .env with random passwords
-	@python3 scripts/make_env.py
+	@python3 backend/scripts/make_env.py
 
 up: setup web ## Start the plant and the witness: http://127.0.0.1:8030
 	$(COMPOSE) up --build --detach --wait
@@ -43,11 +43,11 @@ reset: ## Stop everything and DELETE its data (the log of the simulated plant)
 logs: ## Follow the logs
 	$(COMPOSE) logs --follow
 
-install-camera: ## Compare the camera with the screen for five minutes and write deploy/site.json
-	$(COMPOSE) run --rm --no-deps install > deploy/site.new && mv deploy/site.new deploy/site.json
+install-camera: ## Compare the camera with the screen for five minutes and write backend/deploy/site.json
+	$(COMPOSE) run --rm --no-deps install > backend/deploy/site.new && mv backend/deploy/site.new backend/deploy/site.json
 
 e2e: ## Attack the running plant and check the alarm, the report and the log
-	python3 scripts/e2e.py
+	python3 backend/scripts/e2e.py
 
 check: ## Style and types
 	uv run -q --all-packages --all-extras ruff check .
@@ -60,10 +60,10 @@ test-python:
 	uv run -q --all-packages --all-extras pytest -q
 
 test-web:
-	cd web && npm run check && npm test
+	cd frontend && npm run check && npm test
 
 web: ## Build the website
-	cd web && npm ci --no-fund --no-audit && npm run build
+	cd frontend && npm ci --no-fund --no-audit && npm run build
 
 data: ## Download the recordings and photos (about 1.5 GB)
 	$(ML).get_data
@@ -89,7 +89,7 @@ experiments: ## Measure everything again
 
 results: ## Write the measured numbers into the README, the website and the paper
 	$(ML).make_results
-	python3 paper/fill_in.py
+	python3 docs/paper/fill_in.py
 
 site: ## Write the website's recording, camera views and test values
 	$(ML).make_story

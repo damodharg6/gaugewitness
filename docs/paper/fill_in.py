@@ -1,4 +1,4 @@
-"""Write paper/numbers.tex from the measured files in ml/results/. "make results" runs it.
+"""Write docs/paper/numbers.tex from the measured files in ai/results/. "make results" runs it.
 
 The paper has no number of ours typed by hand. A new measurement changes the paper with it.
 """
@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-RESULTS = HERE.parent / "ml" / "results"
+RESULTS = HERE.parents[1] / "ai" / "results"
 Rows = list[dict[str, Any]]
 READERS = {
     "vit-tiny": r"\textbf{ViT-Tiny (used)}",

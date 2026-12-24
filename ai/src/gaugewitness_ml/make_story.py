@@ -20,7 +20,7 @@ RECORDING = "test2"
 BEGAN = "2022-08-17 22:41:01"
 STEADY = "2022-08-17 06:47:41"
 CALM, AFTER = 300, 300
-TARGET = paths.CODE / "plant" / "src" / "gaugewitness_plant" / "story.npz"
+TARGET = paths.CODE / "simulator" / "src" / "gaugewitness_plant" / "story.npz"
 
 
 def main() -> None:

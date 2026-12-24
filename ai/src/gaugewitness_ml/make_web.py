@@ -23,8 +23,8 @@ from PIL import Image
 from gaugewitness_ml import paths, plant_data
 from gaugewitness_ml.make_story import TARGET as STORY
 
-LIVE = paths.CODE / "web" / "public" / "live"
-VECTORS = paths.CODE / "web" / "src" / "core" / "vectors.json"
+LIVE = paths.CODE / "frontend" / "public" / "live"
+VECTORS = paths.CODE / "frontend" / "src" / "core" / "vectors.json"
 SIZE = 560
 WALL = (126, 158, 138)
 VIEWS: tuple[dict[str, Any], ...] = (
@@ -72,7 +72,7 @@ def hidden() -> None:
     values = recording.column(plant_data.PRESSURE)[start + low : start + 330 : step].astype(float)
     jump = int(np.argmax(np.diff(values)))
     facts = {"from": low, "step": step, "shown": low + jump * step, "values": values.round(3).tolist()}
-    (paths.CODE / "web" / "src" / "landing" / "hidden.json").write_text(json.dumps(facts) + "\n")
+    (paths.CODE / "frontend" / "src" / "landing" / "hidden.json").write_text(json.dumps(facts) + "\n")
     print("hidden for", facts["shown"], "s, then", facts["values"][jump : jump + 3])
 
 
@@ -166,7 +166,7 @@ def _lies(dice: np.random.Generator) -> list[dict[str, Any]]:
 
 def vectors() -> None:
     dice = np.random.default_rng(2)
-    passages = load_passages(paths.CODE / "advice" / "passages.json")
+    passages = load_passages(paths.CODE / "ai" / "advice" / "passages.json")
     search = WordSearch([f"{p.title}. {p.text}" for p in passages])
     asked = [
         "Which position should the mode switch be in?",

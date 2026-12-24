@@ -13,9 +13,9 @@ from gaugewitness.domain.words import WordSearch
 
 from gaugewitness_ml import paths
 
-ADVICE = paths.CODE / "advice"
+ADVICE = paths.CODE / "ai" / "advice"
 MODELS = paths.DATA / "models"
-QUESTIONS = paths.CODE / "ml" / "questions"
+QUESTIONS = paths.CODE / "ai" / "questions"
 
 
 def ranks(search: Callable[[str], list[int]], questions: list[dict[str, Any]], texts: list[str]) -> list[float]:

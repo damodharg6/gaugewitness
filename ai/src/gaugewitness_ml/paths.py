@@ -8,5 +8,5 @@ DATA = Path(os.environ.get("GAUGE_DATA", CODE / "data"))
 HAI = DATA / "hai"
 PHOTOS = DATA / "gauges" / "open"
 RUNS = DATA / "runs"
-RESULTS = CODE / "ml" / "results"
-MODELS = CODE / "models"
+RESULTS = CODE / "ai" / "results"
+MODELS = CODE / "ai" / "models"

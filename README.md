@@ -6,7 +6,7 @@ A cheap camera watches the real gauge in a plant. GaugeWitness reads the needle,
 control screen, and asks the other sensors who is right. If the screen lies, people know within seconds.
 
 [Website](https://gaugewitness.vercel.app) · [Hack the screen yourself](https://gaugewitness.vercel.app/room.html) ·
-[Paper (PDF)](paper/gaugewitness.pdf) · [Film, one minute](https://gaugewitness.vercel.app/#film)
+[Paper (PDF)](docs/paper/gaugewitness.pdf) · [Film, one minute](https://gaugewitness.vercel.app/#film)
 
 [![The control room during an attack: the screen stays calm, the camera reads another value on the needle, and the alarm is on](docs/images/control-room.png)](https://gaugewitness.vercel.app/room.html)
 
@@ -64,7 +64,7 @@ flowchart TB
 | Right advice among the first five | 60 % of 48 questions that were kept for the last test |
 <!-- measured:end -->
 
-`make results` writes this table from the files in [`ml/results`](ml/results). The [paper](paper/gaugewitness.pdf) has
+`make results` writes this table from the files in [`ai/results`](ai/results). The [paper](docs/paper/gaugewitness.pdf) has
 all numbers. It is written in the IEEE format and has not been reviewed or published.
 
 **What is simulated:** the sensor values are recordings of a real plant with real attacks, but nobody filmed its gauge.
@@ -113,6 +113,20 @@ the log. The first start writes a private `.env` with random passwords; Git igno
 For reports written by a language model, start [Ollama](https://ollama.com) and set `WITNESS_LLM_URL` and
 `WITNESS_LLM_MODEL` in `.env`. Without it, fixed rules write them.
 
+## The folders
+
+```text
+gaugewitness/
+├── frontend/      website and control room (React, TypeScript, both networks in the browser)
+├── backend/       the four services (Python, NATS, PostgreSQL), their containers and the system test
+├── simulator/     a small plant to attack: its control system, its gauge and the camera
+├── ai/            data, training, experiments and results; the trained networks and the official advice
+├── docs/          system design, threat model, decisions and the paper
+├── compose.yaml   starts everything together
+├── Makefile       one short command for every job
+└── .env.example   the names of the settings; your own .env stays on your computer
+```
+
 ## How it is built
 
 ```mermaid
@@ -140,24 +154,14 @@ flowchart LR
 - **A witness must not become a new way in.** `tap` has no function that writes, the networks are separate, and the
   containers run without rights and with a read-only disk.
 - **The core knows no network, no database and no neural network.** Geometry, judge, log and report rules live in
-  [`domain`](runtime/src/gaugewitness/domain). Everything outside is behind small interfaces in
-  [`ports.py`](runtime/src/gaugewitness/ports.py), so another camera or another protocol is one new adapter.
+  [`domain`](backend/src/gaugewitness/domain). Everything outside is behind small interfaces in
+  [`ports.py`](backend/src/gaugewitness/ports.py), so another camera or another protocol is one new adapter.
 - **Messages may come twice or late.** Every message carries its second as a key, and the judge ignores what it has seen.
 - **The log is a chain.** Each entry contains the fingerprint of the one before, so a later change breaks the chain.
 - **The website runs the same rules in TypeScript.** Tests compare it with Python on the same values.
 
 More: [system design](docs/system-design.md), [threat model](docs/threat-model.md),
 [seven decisions and what they cost](docs/decisions).
-
-| Folder | What is in it |
-|---|---|
-| [`runtime`](runtime) | the four services |
-| [`plant`](plant) | the simulated plant, its camera and its attack buttons |
-| [`ml`](ml) | data, both networks, training and all experiments |
-| [`web`](web) | the website and the control room |
-| [`models`](models) | the trained networks as ONNX files |
-| [`advice`](advice) | the official advice, cut into passages |
-| [`paper`](paper) | the paper and the program that fills in the measured numbers |
 
 ## What it cannot do
 

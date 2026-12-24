@@ -293,7 +293,7 @@ wheels = [
 [[package]]
 name = "gaugewitness"
 version = "0.1.0"
-source = { editable = "runtime" }
+source = { editable = "backend" }
 dependencies = [
     { name = "numpy" },
     { name = "onnxruntime" },
@@ -333,7 +333,7 @@ provides-extras = ["services"]
 [[package]]
 name = "gaugewitness-ml"
 version = "0.1.0"
-source = { editable = "ml" }
+source = { editable = "ai" }
 dependencies = [
     { name = "gaugewitness" },
     { name = "gaugewitness-plant" },
@@ -353,8 +353,8 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "gaugewitness", editable = "runtime" },
-    { name = "gaugewitness-plant", editable = "plant" },
+    { name = "gaugewitness", editable = "backend" },
+    { name = "gaugewitness-plant", editable = "simulator" },
     { name = "huggingface-hub", specifier = ">=0.35" },
     { name = "onnx", specifier = ">=1.20" },
     { name = "onnxscript", specifier = ">=0.5" },
@@ -372,7 +372,7 @@ requires-dist = [
 [[package]]
 name = "gaugewitness-plant"
 version = "0.1.0"
-source = { editable = "plant" }
+source = { editable = "simulator" }
 dependencies = [
     { name = "gaugewitness" },
     { name = "numpy" },
@@ -392,7 +392,7 @@ simulator = [
 requires-dist = [
     { name = "asyncua", marker = "extra == 'simulator'", specifier = ">=1.1" },
     { name = "fastapi", marker = "extra == 'simulator'", specifier = ">=0.120" },
-    { name = "gaugewitness", editable = "runtime" },
+    { name = "gaugewitness", editable = "backend" },
     { name = "numpy", specifier = ">=2.3" },
     { name = "opencv-python-headless", specifier = ">=4.12" },
     { name = "pillow", specifier = ">=12" },
@@ -421,9 +421,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "gaugewitness", extras = ["services"], editable = "runtime" },
-    { name = "gaugewitness-ml", editable = "ml" },
-    { name = "gaugewitness-plant", extras = ["simulator"], editable = "plant" },
+    { name = "gaugewitness", extras = ["services"], editable = "backend" },
+    { name = "gaugewitness-ml", editable = "ai" },
+    { name = "gaugewitness-plant", extras = ["simulator"], editable = "simulator" },
 ]
 
 [package.metadata.requires-dev]

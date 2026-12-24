@@ -1,10 +1,10 @@
-"""Does it matter when and how long a new camera is compared with the screen? Tried on normal running of the real plant.
+"""Does it matter when and how long a new camera is compared with the screen? Tried on normal running.
 
     python -m gaugewitness_ml.install_time
 
 Each of the six cameras is installed at twelve different moments of its two calm hours, with the readings that
-`attack_runs` has kept. Then it watches the rest of these hours, which its installation has not seen. The screen is always
-right here, so every alarm is false. Writes ml/results/install.json.
+`attack_runs` has kept. Then it watches the rest of these hours, which its installation has not seen. The screen is
+always right here, so every alarm is false. Writes ai/results/install.json.
 """
 
 import json
@@ -16,7 +16,8 @@ from gaugewitness.domain.judge import ALARMS
 from gaugewitness.domain.trust import Face
 
 from gaugewitness_ml import paths, plant_data, score_plant
-from gaugewitness_ml.attack_runs import PLACES, Film, Floats, Place, Reader, settings, watch
+from gaugewitness_ml.attack_runs import PLACES, Film, Floats, Reader, settings, watch
+from gaugewitness_ml.filming import Place
 
 LENGTHS = (60, 120, 300, 600)
 STARTS = 12
@@ -49,10 +50,8 @@ def main() -> None:
         low = 50_000 + number * 20_000
         high = low + HOURS * 3600
         true = calm.column(plant_data.PRESSURE)[low:high].astype(np.float64)
-        jobs.append(
-            (place, reader.read(place, true, "normal"), true)
-            + score_plant.pressure_guess(plant, values, np.arange(low, high))
-        )
+        expected, doubt = score_plant.pressure_guess(plant, values, np.arange(low, high))
+        jobs.append((place, reader.read(place, true, "normal"), true, expected, doubt))
     with mp.get_context("spawn").Pool(3) as pool:
         rows = [row for some in pool.starmap(installed, jobs, 1) for row in some]
     out = {}

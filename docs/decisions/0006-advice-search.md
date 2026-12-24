@@ -27,4 +27,4 @@ without a fitting source is refused. A missed passage makes a report plainer, no
 **Cost.** One more network of 34 MB, and about a tenth of a second for each question. Four in ten final questions still
 miss. All questions were written by the author and not by plant operators.
 
-Results: `ml/results/advice.json` and `ml/results/advice-models.json`. Repeat: `make advice`.
+Results: `ai/results/advice.json` and `ai/results/advice-models.json`. Repeat: `make advice`.

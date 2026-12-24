@@ -16,7 +16,7 @@ x-hardened: &hardened
 x-witness: &witness
   <<: *hardened
   image: gaugewitness/witness
-  build: {context: ., dockerfile: deploy/Dockerfile, target: witness}
+  build: {context: ., dockerfile: backend/deploy/Dockerfile, target: witness}
   depends_on: {nats: {condition: service_healthy}}
 
 services:
@@ -25,7 +25,7 @@ services:
     image: gaugewitness/plant
     build:
       context: .
-      dockerfile: deploy/Dockerfile
+      dockerfile: backend/deploy/Dockerfile
       target: plant
       args: {PACKAGE: gaugewitness-plant, EXTRA: simulator}
     networks: [plant, camera, buttons]  # the simulated plant plays both, the control system and the camera
@@ -113,7 +113,7 @@ services:
     <<: *hardened
     image: prom/prometheus:v3.8.0
     profiles: [watch]
-    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./deploy/alerts.yml:/etc/prometheus/alerts.yml:ro", "prometheus:/prometheus"]
+    volumes: ["./backend/deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./backend/deploy/alerts.yml:/etc/prometheus/alerts.yml:ro", "prometheus:/prometheus"]
     networks: [witness, outside]
     ports: ["127.0.0.1:8032:9090"]
     mem_limit: 200m

@@ -1,9 +1,9 @@
 """Turns the trained models into ONNX files and proves that they still give the same answers.
 
-models/reader.onnx      full precision, for the camera service
-models/reader-web.onnx  weights in 8 bits, about a quarter of the size, for the website
-models/plant.onnx       expected pressure from the other sensors
-models/plant.json       names and usual values of the sensors
+ai/models/reader.onnx      full precision, for the camera service
+ai/models/reader-web.onnx  weights in 8 bits, about a quarter of the size, for the website
+ai/models/plant.onnx       expected pressure from the other sensors
+ai/models/plant.json       names and usual values of the sensors
 """
 
 import argparse
@@ -23,7 +23,7 @@ from gaugewitness_ml import paths, plant_data, score, score_plant
 from gaugewitness_ml.plant_model import STEP, WINDOW, PlantModel
 from gaugewitness_ml.reader import GaugeReader, Reading
 
-TARGET = paths.CODE / "models"
+TARGET = paths.CODE / "ai" / "models"
 
 
 class ReaderForExport(nn.Module):

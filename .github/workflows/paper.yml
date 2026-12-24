@@ -3,7 +3,7 @@ name: Paper
 
 on:
   push:
-    paths: ["paper/**", "ml/results/**", ".github/workflows/paper.yml"]
+    paths: ["docs/paper/**", "ai/results/**", ".github/workflows/paper.yml"]
 
 permissions:
   contents: read
@@ -17,20 +17,20 @@ jobs:
         with:
           persist-credentials: false
       - name: The numbers in the paper are the measured ones
-        run: python3 paper/fill_in.py && git diff --exit-code -- paper
+        run: python3 docs/paper/fill_in.py && git diff --exit-code -- docs/paper
       - run: sudo apt-get update -qq && sudo apt-get install -qq --no-install-recommends latexmk poppler-utils
           texlive-latex-recommended texlive-publishers texlive-pictures texlive-fonts-recommended
       - run: latexmk -pdf -interaction=nonstopmode -halt-on-error gaugewitness.tex
-        working-directory: paper
+        working-directory: docs/paper
       - name: No missing references and nothing over the edge
         run: |
-          ! grep -E "undefined|multiply defined|LaTeX Error" paper/gaugewitness.log
-          ! grep -E "Overfull .hbox \(([5-9]|[0-9]{2,})\." paper/gaugewitness.log
-          pdfinfo paper/gaugewitness.pdf | grep -E "Pages|Title|Author"
-          pdftoppm -r 110 -png paper/gaugewitness.pdf paper/page
+          ! grep -E "undefined|multiply defined|LaTeX Error" docs/paper/gaugewitness.log
+          ! grep -E "Overfull .hbox \(([5-9]|[0-9]{2,})\." docs/paper/gaugewitness.log
+          pdfinfo docs/paper/gaugewitness.pdf | grep -E "Pages|Title|Author"
+          pdftoppm -r 110 -png docs/paper/gaugewitness.pdf docs/paper/page
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: paper
           path: |
-            paper/gaugewitness.pdf
-            paper/page-*.png
+            docs/paper/gaugewitness.pdf
+            docs/paper/page-*.png

@@ -16,7 +16,7 @@ from pypdf import PdfReader
 from gaugewitness_ml import paths
 
 SOURCES = paths.DATA / "advice"
-TARGET = paths.CODE / "advice"
+TARGET = paths.CODE / "ai" / "advice"
 ADVISORY = "https://www.ic3.gov/CSA/2026/260722.pdf"
 NIST = "https://doi.org/10.6028/NIST.SP.800-82r3"
 HEADING = re.compile(r"^(\d\.\d+(?:\.\d+)*)\.? +([A-Z](?:[^.]|\.[A-Z]){3,90})$")

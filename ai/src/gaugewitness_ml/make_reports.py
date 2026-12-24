@@ -27,7 +27,7 @@ from gaugewitness.services.writer import SHAPE, Reporter
 
 from gaugewitness_ml import paths
 
-LIVE = paths.CODE / "web" / "public" / "live"
+LIVE = paths.CODE / "frontend" / "public" / "live"
 EXAMPLE = Facts("Heat exchanger", "P1_PIT01", "bar", Verdict.UNCLEAR, 1.14, 1.55, 1.51, 0.07, "10:04:31")
 GAPS = {"1.14": "{screen}", "1.55": "{gauge}", "0.41": "{difference}", "1.51": "{plant}", "10:04:31": "{started}"}
 DIRECTION = re.compile(
@@ -114,7 +114,7 @@ async def how_often(reporter: Reporter, count: int, model: str) -> dict[str, Any
 
 
 async def run(url: str, model: str, count: int) -> None:
-    search = AdviceSearch.load(paths.CODE / "advice", paths.DATA / "models")
+    search = AdviceSearch.load(paths.CODE / "ai" / "advice", paths.DATA / "models")
     writer = ChatWriter(url, model, SHAPE, timeout=180)
     reporter = Reporter(search, writer, model)
     reports = await for_website(reporter, NAMES.get(model, f"The language model {model}"))

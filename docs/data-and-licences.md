@@ -10,7 +10,7 @@ The code is under the MIT licence. The data is not in this repository, except fo
 | SP 800-82 Rev. 3 | NIST | work of the US government | as text passages, pages 45 to 155 |
 | ATT&CK for ICS | MITRE | [ATT&CK terms of use](https://attack.mitre.org/resources/legal-and-branding/terms-of-use/) | as text passages |
 | Fonts on the drawn dials | Google Fonts | SIL Open Font Licence | yes, with their licences |
-| Backbones of the reader | `timm` | Apache 2.0 | as trained weights in `models/` |
+| Backbones of the reader | `timm` | Apache 2.0 | as trained weights in `ai/models/` |
 | Network for the search in the advice | [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) | MIT | no, only the vectors of the passages |
 | Language model for the reports | [Qwen3 4B Instruct](https://huggingface.co/Qwen/Qwen3-4B) through Ollama | Apache 2.0 | no |
 

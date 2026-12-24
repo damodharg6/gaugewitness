@@ -107,5 +107,5 @@ This has been designed, not measured. What has been measured for one gauge is in
 ## Watching the witness
 
 Every service offers Prometheus numbers: reading time, judging time, verdict, reports by writer, tags per second.
-`deploy/alerts.yml` warns when the values stop, when reading is slow, when the camera is blind, and when the screen
+`backend/deploy/alerts.yml` warns when the values stop, when reading is slow, when the camera is blind, and when the screen
 is false.
