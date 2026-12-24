@@ -59,6 +59,7 @@ flowchart TB
 | The screen named as the liar while the plant ran normally | 168 of 168 |
 | The same with a real attack hidden behind the lie | 39 of 84; left open 31 times, camera wrongly blamed 14 times |
 | False alarms | 0 in 12 hours of normal running, each camera installed once. When we installed them again at other moments, 12 of 72 installations led to a false alarm later, 11 of them with the camera “dark and dirty” |
+| The complete system in containers, attacked from outside | 8 of 8 tricks named rightly, alarm after 6 to 34 seconds |
 | The same attacks without the camera | 38 of 42 found, but as an alarm of its own, this model raises 37 false ones a day |
 | Reading error on 143 photographs of real gauges | 1.3 % of the scale, median, if a person marked the scale once; 3.7 % if nobody did |
 | Right advice among the first five | 60 % of 48 questions that were kept for the last test |

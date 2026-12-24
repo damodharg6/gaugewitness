@@ -123,9 +123,11 @@ def percent(value: float, digits: int = 1) -> str:
     return f"{100 * value:.{digits}f} %"
 
 
-def table(attacks: dict[str, Any], reader: dict[str, Any], advice: dict[str, Any]) -> str:
+def table(attacks: dict[str, Any], reader: dict[str, Any], advice: dict[str, Any], system: dict[str, Any]) -> str:
     used, search = reader["readers"][0], advice["final"]["words and meaning"]
     calm, hidden, new = attacks["names"]["calm"], attacks["names"]["hidden"], attacks["again"]
+    # `e2e.py` stops at the first trick with a wrong name, so every trick in its file was named rightly
+    waits = [trick["alarm_after"] for trick in system.values()]
     lines = [
         "| | |",
         "|---|---|",
@@ -139,6 +141,8 @@ def table(attacks: dict[str, Any], reader: dict[str, Any], advice: dict[str, Any
         f"| False alarms | {attacks['false_alarms']} in {attacks['hours']:g} hours of normal running, each camera "
         f"installed once. When we installed them again at other moments, {new['false']} of {new['installations']} "
         f"installations led to a false alarm later, {new['worst_false']} of them with the camera “{new['worst']}” |",
+        f"| The complete system in containers, attacked from outside | {len(waits)} of {len(waits)} tricks "
+        f"named rightly, alarm after {min(waits)} to {max(waits)} seconds |",
         f"| The same attacks without the camera | {attacks['without_camera']} of {attacks['different']} found, "
         f"but as an alarm of its own, this model raises {attacks['false_without_camera']} false ones a day |",
         f"| Reading error on {reader['photos']} photographs of real gauges | {percent(used['marked'])} of the scale, "
@@ -153,7 +157,7 @@ def main() -> None:
     attacks, reader = attack_facts(read("attacks"), read("plant"), read("install")), reader_facts(read("reader"))
     WEBSITE.write_text(json.dumps({"attacks": attacks, "reader": reader}, indent=1, ensure_ascii=False) + "\n")
     text, many = BLOCK.subn(
-        lambda found: found[1] + table(attacks, reader, read("advice")) + found[2], README.read_text()
+        lambda found: found[1] + table(attacks, reader, read("advice"), read("e2e")) + found[2], README.read_text()
     )
     if many != 1:
         raise ValueError("the README has lost its place for the measured numbers")
