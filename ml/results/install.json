@@ -1,0 +1,20 @@
+{
+ "60": {
+  "installations": 10,
+  "with_false_alarm": 8,
+  "offset_from": -0.01564,
+  "offset_to": 0.01664
+ },
+ "120": {
+  "installations": 10,
+  "with_false_alarm": 8,
+  "offset_from": -0.01492,
+  "offset_to": 0.01615
+ },
+ "300": {
+  "installations": 10,
+  "with_false_alarm": 0,
+  "offset_from": 0.01151,
+  "offset_to": 0.01151
+ }
+}
