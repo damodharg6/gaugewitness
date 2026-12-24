@@ -4,7 +4,7 @@ The code is under the MIT licence. The data is not in this repository, except fo
 
 | What | From | Licence | In the repository |
 |---|---|---|---|
-| Sensor recordings with attacks | [HAI 23.05](https://github.com/icsdataset/hai), The Affiliated Institute of ETRI | CC BY 4.0 | a cut of about 20 minutes for the demo, stored with 16-bit numbers |
+| Sensor recordings with attacks | [HAI 23.05](https://github.com/icsdataset/hai), The Affiliated Institute of ETRI | CC BY 4.0 | a cut of about 14 minutes for the demo, stored with 16-bit numbers |
 | Gauge photos with marked points | [Open Analog Gauge Keypoints](https://huggingface.co/datasets/denys-cherniavskyi/open-gauge-keypoints), photos from Wikimedia Commons and Openverse | free licences, listed for each photo in its `attribution.csv` | no |
 | Advisory AA26-097A | FBI, CISA and others | work of the US government | as text passages |
 | SP 800-82 Rev. 3 | NIST | work of the US government | as text passages, pages 45 to 155 |

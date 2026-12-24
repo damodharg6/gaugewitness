@@ -13,6 +13,7 @@ from PIL import Image
 from gaugewitness.ports import Expected, Picture, Seen
 
 SIDE = 224
+LEAST_CONTRAST = 40  # of 255. Dark and dirty glass still has 89 and more, a covered lens at most 28
 
 
 def _session(path: Path, threads: int) -> ort.InferenceSession:
@@ -35,6 +36,13 @@ def open_picture(data: bytes, box: Sequence[float] | None = None) -> Picture:
     return np.asarray(whole, np.uint8)
 
 
+def contrast(picture: Picture) -> float:
+    """How far the bright and the dark parts are apart. The network marks points even on a black picture."""
+    grey = picture @ np.array([0.299, 0.587, 0.114], np.float32)
+    dark, bright = np.percentile(grey, [5, 95])
+    return float(bright - dark)
+
+
 class OnnxGaugeReader:
     def __init__(self, path: Path, threads: int = 2) -> None:
         self._session = _session(path, threads)
@@ -44,7 +52,8 @@ class OnnxGaugeReader:
             raise ValueError(f"the picture must be {SIDE} x {SIDE} x 3")
         numbers = (picture.astype(np.float32) / 255).transpose(2, 0, 1)[None]
         points, spread, guess = self._session.run(["points", "spread", "guess"], {"picture": numbers})
-        return Seen(points[0].tolist(), spread[0].tolist(), float(guess[0]))
+        clear = contrast(picture) >= LEAST_CONTRAST
+        return Seen(points[0].tolist(), spread[0].tolist(), float(guess[0]), clear)
 
 
 class OnnxPlantModel:

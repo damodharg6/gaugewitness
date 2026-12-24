@@ -10,7 +10,9 @@ import type { GaugeReader, PlantModel, Seen } from "./networks";
 import { Plant, TOP, WATCHED, type Story } from "./plant";
 
 export const KEEP = 180; // seconds in the chart
-const INSTALL_PICTURES = 12;
+// The reader's small error depends on where the needle stands, so the pictures come from five minutes
+const INSTALL_SECONDS = 300;
+const INSTALL_EVERY = 15;
 const SMALLEST_ERROR = 0.02; // bar
 
 /** Takes the picture that the camera sends now. Painted on a canvas on the page, made up in tests. */
@@ -109,7 +111,7 @@ export class Room {
 
   /** What a technician does once: mark the scale, compare camera and screen while all is well, note the difference. */
   private async install(): Promise<void> {
-    const rows = this.plant.history(120).filter((_, i) => i % 10 === 0).slice(-INSTALL_PICTURES);
+    const rows = this.plant.history(INSTALL_SECONDS).filter((_, i) => i % INSTALL_EVERY === 0);
     const looks: { seen: Seen; real: number }[] = [];
     for (const [i, row] of rows.entries()) {
       const real = row[this.plant.watched]!;
@@ -166,7 +168,7 @@ export class Room {
     this.past = [...this.past, now.screen].slice(-this.model.window);
     const seen = await this.reader.see(picture);
     const expected = await this.model.expect(this.past);
-    const read = trusted(seen.points, seen.spread, seen.guess, this.face);
+    const read = seen.clear ? trusted(seen.points, seen.spread, seen.guess, this.face) : null;
     const screen = now.screen[this.plant.watched]!;
     const opinion = this.judge.look({
       screen, camera: read && read.fraction * TOP, cameraSigma: read ? read.spread * TOP : 0,

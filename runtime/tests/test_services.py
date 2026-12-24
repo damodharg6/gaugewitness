@@ -8,6 +8,7 @@ import numpy as np
 from fastapi.testclient import TestClient
 from gaugewitness.adapters.bus import MemoryBus
 from gaugewitness.adapters.ledgers import MemoryEvidence, MemoryLedger
+from gaugewitness.adapters.models import LEAST_CONTRAST, contrast
 from gaugewitness.domain.messages import BadMessageError, Finding, Gauge, Tags
 from gaugewitness.ports import Expected, Picture, Seen
 from gaugewitness.services.bench import Bench
@@ -92,6 +93,22 @@ def test_the_eye_uses_the_marks_of_the_installation() -> None:
         return await Eye(_Camera(_jpeg()), _Reader(Seen(_dial(0.6), SURE, 0.6)), MemoryBus(), marked).look(7)
 
     assert asyncio.run(run()).value is None  # the gauge is not where the camera was mounted for
+
+
+def test_what_the_network_marks_on_a_covered_lens_is_not_believed() -> None:
+    async def run() -> Gauge:
+        seen = Seen(_dial(0.6), SURE, 0.6, clear=False)
+        return await Eye(_Camera(_jpeg()), _Reader(seen), MemoryBus(), SITE).look(7)
+
+    assert asyncio.run(run()).value is None
+
+
+def test_a_covered_lens_has_no_contrast() -> None:
+    dice = np.random.default_rng(1)
+    dial = np.full((224, 224, 3), 90, np.uint8)
+    dial[40:180, 40:180] = 200
+    assert contrast(dial) > 100
+    assert contrast(dice.normal(30, 3, (224, 224, 3)).clip(0, 255).astype(np.uint8)) < LEAST_CONTRAST
 
 
 def test_a_dead_camera_gives_an_empty_reading_and_no_crash() -> None:

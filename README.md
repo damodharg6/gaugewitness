@@ -104,7 +104,7 @@ the log. The first start writes a private `.env` with random passwords; Git igno
 | Command | |
 |---|---|
 | `make watch` | adds Prometheus with alerts at <http://127.0.0.1:8032> |
-| `make install-camera` | marks the scale and measures the offset of a newly mounted camera |
+| `make install-camera` | marks the scale and measures the offset of a newly mounted camera, in five minutes |
 | `make check test` | style, types and all tests (needs [uv](https://docs.astral.sh/uv/)) |
 | `make data dials train export` | downloads the data and trains everything again |
 | `make experiments results` | measures everything again, for this page, the website and the paper |

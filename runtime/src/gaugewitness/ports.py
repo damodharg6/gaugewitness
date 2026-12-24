@@ -17,6 +17,7 @@ class Seen:
     points: list[list[float]]  # pivot, tip and five scale points, 0..1 of the picture
     spread: list[float]
     guess: float
+    clear: bool = True  # False when the picture shows almost no contrast, as with a covered lens
 
 
 @dataclass(frozen=True, slots=True)

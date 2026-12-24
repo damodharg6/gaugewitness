@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Point } from "../core/geometry";
 import { firstBroken, following, type Entry } from "../core/ledger";
-import type { GaugeReader, PlantModel } from "./networks";
+import { contrast, LEAST_CONTRAST, type GaugeReader, type PlantModel } from "./networks";
 import { openStory, Plant, TOP, WATCHED, type Story } from "./plant";
 import { Room, type Camera } from "./room";
 
@@ -37,7 +37,7 @@ function dial(fraction: number): Point[] {
 const reader: GaugeReader = {
   async see({ data }) {
     const fraction = (data[0]! * 256 + data[1]!) / 60_000;
-    return { points: dial(fraction), spread: Array(7).fill(data[3] ? 0.2 : 0.003), guess: fraction, milliseconds: 1 };
+    return { points: dial(fraction), spread: Array(7).fill(0.003), guess: fraction, clear: !data[3], milliseconds: 1 };
   },
 };
 
@@ -89,6 +89,21 @@ describe("control room", () => {
     expect((await run(room, 32)).at(-1)).toBe("blind");
   });
 
+  it("compares camera and screen over five minutes, not only where the needle stands now", async () => {
+    const calm = story();
+    const rows = calm.rows.map((row, s) => (s < 300 ? Float32Array.of(s < 180 ? 1.27 : 1.2, row[1]!) : row));
+    const uneven: GaugeReader = {
+      async see(picture) {
+        const seen = await reader.see(picture);
+        return { ...seen, points: dial(seen.guess + (seen.guess * TOP < 1.23 ? -0.014 : 0.015) / TOP) };
+      },
+    };
+    const room = new Room({ story: { ...calm, rows }, reader: uneven, model: model(() => 1.2), camera, cameraName: "clean" });
+    await room.start();
+    room.stop();
+    expect(room.snapshot.offset).toBeCloseTo(0.015, 3); // the last two minutes alone would say -0.014
+  });
+
   it("closes the alarm after the attack and keeps the log whole", async () => {
     const room = make();
     await run(room, 10);
@@ -129,4 +144,10 @@ describe("log", () => {
     expect(await firstBroken(log)).toBeNull();
     expect(await firstBroken(log.filter((_, i) => i !== 2))).toBe(3);
   });
+});
+
+it("sees no contrast in the picture of a covered lens", () => {
+  const picture = (value: (i: number) => number) => ({ data: Uint8ClampedArray.from({ length: 4000 }, (_, i) => value(i >> 2)) });
+  expect(contrast(picture((i) => 28 + (i % 8)))).toBeLessThan(LEAST_CONTRAST);
+  expect(contrast(picture((i) => (i % 4 ? 200 : 60)))).toBe(140);
 });

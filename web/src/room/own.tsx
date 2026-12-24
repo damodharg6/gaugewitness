@@ -77,7 +77,7 @@ export function OwnGauge({ reader }: { reader: GaugeReader }) {
     };
   }, [live]);
 
-  const read = seen && trusted(seen.points, seen.spread, seen.guess);
+  const read = seen?.clear ? trusted(seen.points, seen.spread, seen.guess) : null;
   const [from, to] = [Number(low), Number(high)];
   const value = read && Number.isFinite(from) && Number.isFinite(to) ? from + read.fraction * (to - from) : null;
   return (
@@ -90,7 +90,7 @@ export function OwnGauge({ reader }: { reader: GaugeReader }) {
         <div className="bezel w-full max-w-72">
           <canvas ref={shown} width={SHOWN} height={SHOWN} className="block size-full" role="img" aria-label="Your gauge" />
           <video ref={video} className="hidden" playsInline muted />
-          {read && <Marks seen={seen} />}
+          {seen && read && <Marks seen={seen} />}
         </div>
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap gap-2">

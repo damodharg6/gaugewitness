@@ -36,7 +36,7 @@ class Eye:
         else:
             with telemetry.READING_TIME.time():
                 seen = await asyncio.to_thread(self._reader.see, picture)
-            result = settle(seen.points, seen.spread, seen.guess, self._face)
+            result = settle(seen.points, seen.spread, seen.guess, self._face) if seen.clear else None
             await self._bus.shout(LIVE, data)
             telemetry.PICTURES.labels("read" if result else "not_trusted").inc()
             span = self._site.high - self._site.low

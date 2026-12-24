@@ -129,7 +129,7 @@ export class LiveRoom {
       const picture = await createImageBitmap(await answer.blob());
       this.canvas.getContext("2d")!.drawImage(picture, 0, 0, 560, 560);
     }
-    const seen = f.points?.length === 7 ? { points: f.points, spread: [], guess: 0, milliseconds: 0 } : null;
+    const seen = f.points?.length === 7 ? { points: f.points, spread: [], guess: 0, clear: true, milliseconds: 0 } : null;
     this.set({ connected: true }, { moments: [...this.state.snapshot.moments, momentOf(f)].slice(-KEEP), seen, level: f.pressure });
   }
 }

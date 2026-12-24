@@ -1,9 +1,10 @@
 """What a technician does once after mounting the camera: mark the scale and compare the gauge with the screen.
 
-    python -m gaugewitness.services install --seconds 60 > site.json
+    python -m gaugewitness.services install --seconds 300 > site.json
 
 Do this while the plant is known to be healthy, and look at the gauge yourself: from now on, the difference that is
-measured here counts as normal.
+measured here counts as normal. The reader's small error depends on where the needle stands, so give the
+needle time to move: after one minute instead of five, 8 of 10 installations blamed a healthy camera later.
 """
 
 import asyncio
@@ -30,10 +31,13 @@ class Pair:
 
 def measure(site: Site, pairs: list[Pair]) -> Site:
     """The marks, the constant difference between gauge and screen, and how much the two usually differ."""
-    face = Face.learn([p.seen.points for p in pairs])
+    clear = [p for p in pairs if p.seen.clear]
+    if not clear:
+        raise InstallationError("the pictures show nothing: is the lens covered?")
+    face = Face.learn([p.seen.points for p in clear])
     span = site.high - site.low
     off = []
-    for p in pairs:
+    for p in clear:
         read = settle(p.seen.points, p.seen.spread, p.seen.guess, face)
         if read:
             off.append(site.low + read[0] * span - p.screen)

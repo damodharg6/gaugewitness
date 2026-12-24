@@ -135,7 +135,7 @@ async def start(name: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("service", choices=[*SERVICES, "install"])
-    parser.add_argument("--seconds", type=int, default=60, help="for install: how long to compare")
+    parser.add_argument("--seconds", type=int, default=300, help="for install: how long to compare")
     logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     args = parser.parse_args()

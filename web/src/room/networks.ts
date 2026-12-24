@@ -10,6 +10,7 @@ export interface Seen {
   points: Point[];
   spread: number[];
   guess: number;
+  clear: boolean; // false when the picture shows almost no contrast, as with a covered lens
   milliseconds: number;
 }
 
@@ -78,6 +79,19 @@ export function toNumbers(picture: ImageData): Float32Array {
   return out;
 }
 
+export const LEAST_CONTRAST = 40; // of 255, as in `adapters/models.py`
+
+/** How far the bright and the dark parts are apart. The network marks points even on a black picture. */
+export function contrast({ data }: Pick<ImageData, "data">): number {
+  const count = new Uint32Array(256);
+  for (let i = 0; i < data.length; i += 4) count[Math.round(0.299 * data[i]! + 0.587 * data[i + 1]! + 0.114 * data[i + 2]!)]!++;
+  const at = (share: number) => {
+    let left = (share * data.length) / 4;
+    return count.findIndex((n) => (left -= n) <= 0);
+  };
+  return at(0.95) - at(0.05);
+}
+
 export async function openReader(model: ArrayBuffer): Promise<GaugeReader> {
   const session = await open(model);
   return {
@@ -90,6 +104,7 @@ export async function openReader(model: ArrayBuffer): Promise<GaugeReader> {
         points: Array.from({ length: 7 }, (_, i): Point => [flat[i * 2]!, flat[i * 2 + 1]!]),
         spread: Array.from(out["spread"]!.data as Float32Array),
         guess: (out["guess"]!.data as Float32Array)[0]!,
+        clear: contrast(picture) >= LEAST_CONTRAST,
         milliseconds: performance.now() - start,
       };
     },

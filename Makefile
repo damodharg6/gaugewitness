@@ -43,7 +43,7 @@ reset: ## Stop everything and DELETE its data (the log of the simulated plant)
 logs: ## Follow the logs
 	$(COMPOSE) logs --follow
 
-install-camera: ## Compare the camera with the screen for a minute and write deploy/site.json
+install-camera: ## Compare the camera with the screen for five minutes and write deploy/site.json
 	$(COMPOSE) run --rm --no-deps install > deploy/site.new && mv deploy/site.new deploy/site.json
 
 e2e: ## Attack the running plant and check the alarm, the report and the log

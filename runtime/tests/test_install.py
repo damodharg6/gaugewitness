@@ -27,3 +27,9 @@ def test_a_large_difference_is_not_called_normal() -> None:
 def test_a_camera_that_cannot_see_is_refused() -> None:
     with pytest.raises(InstallationError, match="0 of 10 pictures"):
         measure(NEW, [pair(0.4, 1.0, doubt=0.2)] * 10)
+
+
+def test_a_covered_lens_is_not_installed() -> None:
+    dark = Pair(Seen(rows(0.4), [0.004] * 7, 0.4, clear=False), 1.0)
+    with pytest.raises(InstallationError, match="covered"):
+        measure(NEW, [dark] * 10)
