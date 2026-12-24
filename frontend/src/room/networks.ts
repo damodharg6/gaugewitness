@@ -1,6 +1,7 @@
 // The two neural networks, run in the visitor's browser. Pictures and numbers never leave the computer.
 
 import * as ort from "onnxruntime-web/wasm";
+import loaderUrl from "onnxruntime-web/ort-wasm-simd-threaded.mjs?url";
 import wasmUrl from "onnxruntime-web/ort-wasm-simd-threaded.wasm?url";
 import type { Point } from "../core/geometry";
 
@@ -62,7 +63,7 @@ export async function download(url: string, arrived: (bytes: number) => void): P
 let ready = false;
 async function open(model: ArrayBuffer): Promise<ort.InferenceSession> {
   if (!ready) {
-    ort.env.wasm.wasmPaths = { wasm: wasmUrl };
+    ort.env.wasm.wasmPaths = { mjs: loaderUrl, wasm: wasmUrl };
     // More threads need special headers that GitHub Pages cannot send
     ort.env.wasm.numThreads = globalThis.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency) : 1;
     ready = true;
