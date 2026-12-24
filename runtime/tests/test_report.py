@@ -50,6 +50,7 @@ def test_a_correct_text_is_accepted() -> None:
     ("what", "steps", "reason"),
     [
         (WHAT + " The pressure rose by 37 percent.", STEPS, "37 was not measured"),
+        (WHAT + " The difference was -0.42 bar.", STEPS, "-0.42 was not measured"),
         ("The screen showed 1.14 bar.", STEPS, "1.55 is missing"),
         (WHAT, STEPS[:1], "1 steps"),
         (WHAT, [*STEPS, Step("Do this at once.", 9)], "source 9 does not exist"),
@@ -67,7 +68,7 @@ def test_a_phone_number_is_checked_as_a_whole() -> None:
     call = Advice("CISA", "Report", "", "Contact the operations center at 1-844-729-2472 to report the incident.")
     good, short = (Step(f"Contact the operations center at {n} now.", 3) for n in ("1-844-729-2472", "-844-729-2472"))
     assert problems(FACTS, WHAT, [*STEPS, good], [*SOURCES, call]) == []
-    assert problems(FACTS, WHAT, [*STEPS, short], [*SOURCES, call]) == ["the number 844-729-2472 is not in source 3"]
+    assert problems(FACTS, WHAT, [*STEPS, short], [*SOURCES, call]) == ["the number -844-729-2472 is not in source 3"]
 
 
 def test_the_plain_report_needs_no_language_model() -> None:

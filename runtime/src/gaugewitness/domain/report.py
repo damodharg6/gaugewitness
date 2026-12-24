@@ -145,8 +145,8 @@ def plain_report(facts: Facts, sources: Sequence[Advice], refused: Sequence[str]
     return Report(HEADLINES[facts.verdict], what_happened(facts), steps, list(sources), "rules", list(refused))
 
 
-# A phone number is one number: with a digit missing, its parts alone would still look right
-NUMBER = re.compile(r"(?<![A-Za-z\d.])\d+(?:[.,:-]\d+)*(?![A-Za-z\d])")
+# A phone number is one number: with a digit missing, its parts alone would still look right. A minus sign counts too
+NUMBER = re.compile(r"(?<![A-Za-z\d.])(?:(?<![\w)])-)?\d+(?:[.,:-]\d+)*(?![A-Za-z\d])")
 # The advice names groups and countries. A measurement of one gauge can never tell who was behind it
 BLAME = re.compile(r"\b(iran\w*|irgc|cyberav3ngers|russia\w*|chin(?:a|ese)|north korea\w*|israel\w*)\b", re.I)
 SURE = re.compile(r"\b(certainly|definitely|without (?:any )?doubt|proves?|proven|guaranteed)\b", re.I)
