@@ -37,10 +37,9 @@ await page.evaluate(() => {
   layer.style.pointerEvents = "none"; // clicks go to the page below
   layer.innerHTML = `
     <style>
-      #caption { position: fixed; inset: auto 0 0 0; height: 84px; display: grid; place-items: center; padding: 0 40px;
+      #caption { position: fixed; inset: auto 0 0 0; height: 84px; display: grid; place-items: center; padding: 0 40px 14px;
                  background: #0b2219; color: #fff; font: 700 27px/1.25 "B612"; text-align: center; z-index: 9 }
-      #pace { position: fixed; right: 16px; bottom: 96px; padding: 4px 10px; background: #0b2219; color: #bfe8cf;
-              font: 400 15px "B612"; z-index: 9 }
+      #pace { position: fixed; inset: auto 0 9px 0; color: #bfe8cf; font: 400 15px "B612"; text-align: center; z-index: 10 }
       #cursor { position: fixed; left: 0; top: 0; width: 32px; z-index: 11; filter: drop-shadow(0 2px 2px #0006) }
       #card { position: fixed; inset: 0; background: #c5d8c9; color: #12372a; z-index: 12; display: grid;
               align-content: center; padding: 0 110px; font: 400 29px/1.45 "B612" }
@@ -108,9 +107,16 @@ async function show(target, seconds = 1, most = 2) {
     return { x: (x - page.x) / zoom, y: (y - page.y) / zoom, width: width / zoom, height: height / zoom };
   });
   const high = HIGH - 84;
-  const zoom = Math.min(most, (WIDE * 0.92) / box.width, (high * 0.92) / box.height);
+  const zoom = Math.max(1, Math.min(most, (WIDE * 0.92) / box.width, (high * 0.92) / box.height));
+  const spare = high / zoom - box.height;
   const left = box.x + box.width / 2 - WIDE / 2 / zoom;
-  await glide({ zoom, left: Math.max(0, Math.min(left, WIDE - WIDE / zoom)), top: Math.max(0, box.y - (high / zoom - box.height) / 2) }, seconds);
+  await glide({ zoom, left: Math.max(0, Math.min(left, WIDE - WIDE / zoom)), top: Math.max(0, box.y - (spare > 0 ? spare / 2 : 16)) }, seconds);
+}
+
+/** Lets the plant run, or stops it while we read. */
+async function clockwork(on) {
+  running = on;
+  await page.evaluate((words) => (document.getElementById("pace").textContent = words), on ? "5 times faster" : "");
 }
 
 async function say(text) {
@@ -137,10 +143,10 @@ async function until(verdict, longest) {
 }
 
 const wall = page.locator(".wall");
-running = false;
+await clockwork(false);
 await card("<h1>Hackers can fake the screen. They can’t fake the needle.</h1><div>GaugeWitness, in one minute</div>", 4);
 await card("");
-running = true;
+await clockwork(true);
 
 await say("A plant’s control room. The gauge, the screen and the other sensors agree.");
 await play(4.6);
@@ -160,7 +166,7 @@ await play(3.4);
 await say("The other sensors fit the needle, not the screen. So the screen is the liar.");
 await show(page.locator(".wall > *").nth(2), 1.1, 1.75);
 await play(4.2);
-running = false;
+await clockwork(false);
 await say("A report says what to do now, and names the official source of each step.");
 await show(page.locator("#report"), 1.3, 1.25);
 await hold(5.4);
@@ -173,8 +179,8 @@ await say("The chain breaks at that entry, and everybody can see it.");
 await hold(3.4);
 await say("");
 await card(
-  `<h1>Hack it yourself</h1><div>Open the control room on this page. In our tests with a real plant’s recordings,<br />
-   ${attacks.found} of ${attacks.runs} lies were found, half of them within ${attacks.middle} seconds.</div>`,
+  `<h1>Hack it yourself</h1><div>Open the control room on this page. In our tests with a real plant’s recordings,
+   ${attacks.found === attacks.runs ? "all" : `${attacks.found} of`} ${attacks.runs} lies were found, half of them within ${attacks.middle} seconds.</div>`,
   5,
 );
 await browser.close();
@@ -183,7 +189,7 @@ const list = frames.map(([file, seconds]) => `file '${file}'\nduration ${seconds
 writeFileSync(join(FRAMES, "list.txt"), `${list}\nfile '${frames.at(-1)[0]}'\n`); // ffmpeg needs the last one twice
 const quiet = ["-loglevel", "error", "-y"];
 const input = ["-f", "concat", "-safe", "0", "-i", join(FRAMES, "list.txt")];
-const video = ["-vf", `fps=${FPS},scale=1920:1080,format=yuv420p`, "-c:v", "libx264", "-preset", "slow", "-crf", "21"];
+const video = ["-vf", `fps=${FPS},scale=1920:1080:out_range=tv,format=yuv420p`, "-c:v", "libx264", "-preset", "slow", "-crf", "21"];
 execFileSync("ffmpeg", [...quiet, ...input, ...video, "-t", time.toFixed(2), "-movflags", "+faststart", join(OUT, "film.mp4")]);
 execFileSync("ffmpeg", [...quiet, "-i", frames[0][0], "-vf", "scale=1280:720", "-q:v", "3", join(OUT, "film.jpg")]);
 

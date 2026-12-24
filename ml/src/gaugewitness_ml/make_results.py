@@ -38,7 +38,14 @@ def middle(values: Iterable[int | None]) -> float | None:
     return float(statistics.median(known)) if known else None
 
 
-def attack_facts(data: dict[str, Any]) -> dict[str, Any]:
+def names(rows: Rows, kind: str) -> dict[str, int]:
+    """Whom the alarm named in the end. `forged`: the plant ran normally; `hidden`: a real attack ran behind it."""
+    some = [r["named"] for r in rows if r["kind"] == kind]
+    counts = {"runs": len(some), "screen": some.count("screen_false"), "camera": some.count("camera_wrong")}
+    return {**counts, "open": some.count(None)}
+
+
+def attack_facts(data: dict[str, Any], plant: dict[str, Any]) -> dict[str, Any]:
     rows: Rows = data["runs"]
     found = [r for r in rows if r["after"] is not None]
     alone = {r["run"]: r["after_plant_only"] is not None for r in rows}
@@ -59,9 +66,10 @@ def attack_facts(data: dict[str, Any]) -> dict[str, Any]:
         "cameras": len(data["normal"]),
         "found": len(found),
         "middle": middle(r["after"] for r in rows),
-        "screen_named": sum(r["named"] == "screen_false" for r in found),
-        "camera_named": sum(r["named"] == "camera_wrong" for r in found),
+        "slowest": max(r["after"] for r in found),
+        "names": {"calm": names(rows, "forged"), "hidden": names(rows, "hidden")},
         "without_camera": sum(alone.values()),
+        "false_without_camera": round(plant["methods"]["transformer"]["false_per_day"]),
         "hours": sum(p["hours"] for p in data["normal"]),
         "false_alarms": sum(p["false_alarms"] for p in data["normal"]),
         "kinds": kinds,
@@ -104,16 +112,20 @@ def percent(value: float, digits: int = 1) -> str:
 
 def table(attacks: dict[str, Any], reader: dict[str, Any], advice: dict[str, Any]) -> str:
     used, search = reader["readers"][0], advice["final"]["words and meaning"]
+    calm, hidden = attacks["names"]["calm"], attacks["names"]["hidden"]
     lines = [
         "| | |",
         "|---|---|",
         f"| False screens found | **{attacks['found']} of {attacks['runs']}** "
         f"({attacks['different']} attacks, each seen by {attacks['cameras']} cameras from clean to dirty) |",
-        f"| Time from the start of the lie to the alarm | **{attacks['middle']:g} seconds**, median |",
-        f"| The screen named as the liar | {attacks['screen_named']} of {attacks['found']}; "
-        f"the camera wrongly blamed {attacks['camera_named']} times |",
+        f"| Time from the start of the lie to the alarm | **{attacks['middle']:g} seconds**, median; "
+        f"{attacks['slowest']} seconds in the slowest case |",
+        f"| The screen named as the liar while the plant ran normally | {calm['screen']} of {calm['runs']} |",
+        f"| The same with a real attack hidden behind the lie | {hidden['screen']} of {hidden['runs']}; "
+        f"left open {hidden['open']} times, camera wrongly blamed {hidden['camera']} times |",
         f"| False alarms | {attacks['false_alarms']} in {attacks['hours']:g} hours of normal running |",
-        f"| The same attacks without the camera | {attacks['without_camera']} of {attacks['different']} found |",
+        f"| The same attacks without the camera | {attacks['without_camera']} of {attacks['different']} found, "
+        f"but as an alarm of its own, this model raises {attacks['false_without_camera']} false ones a day |",
         f"| Reading error on {reader['photos']} photographs of real gauges | {percent(used['marked'])} of the scale, "
         f"median, if a person marked the scale once; {percent(used['alone'])} if nobody did |",
         f"| Right advice among the first five | {percent(search['found_in_5'], 0)} of {search['questions']} "
@@ -123,7 +135,7 @@ def table(attacks: dict[str, Any], reader: dict[str, Any], advice: dict[str, Any
 
 
 def main() -> None:
-    attacks, reader = attack_facts(read("attacks")), reader_facts(read("reader"))
+    attacks, reader = attack_facts(read("attacks"), read("plant")), reader_facts(read("reader"))
     WEBSITE.write_text(json.dumps({"attacks": attacks, "reader": reader}, indent=1, ensure_ascii=False) + "\n")
     text, many = BLOCK.subn(
         lambda found: found[1] + table(attacks, reader, read("advice")) + found[2], README.read_text()

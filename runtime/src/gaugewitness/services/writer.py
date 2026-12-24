@@ -29,6 +29,7 @@ SYSTEM = """You write a short alarm report for the operator of an industrial pla
 - "steps": three or four things to do now, the most urgent first. One short sentence each, starting with a verb.
   Give for each step the number of the one source it comes from, and use that source's own terms.
 - Never say who is behind it. Never say that something is certain. Do not invent numbers, names or times.
+- Do not write telephone numbers or addresses. The operator sees the source beside each step.
 - Plain English. No headings, no lists inside the texts."""
 
 SHAPE: dict[str, Any] = {

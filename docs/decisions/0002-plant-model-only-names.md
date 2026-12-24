@@ -15,9 +15,18 @@ time it is within 0.010 bar, and 95 % of the time within 0.027 bar. The linear m
 **How sure is sure enough?** In a fast change the plant model is about twice as far off as it says, and for some seconds
 it can support a frozen screen. Our first rule was hasty and blamed the camera. We tested 15 settings with 748 simulated
 alarms on a normal recording that tests nothing else (`tune_judge`). The hasty rule named the wrong side at some time in
-74 of them. The rule in use waits for clearer votes and never trusts the model to better than 0.03 bar: 16 of 748, and
-the right name comes 7 to 11 seconds after the alarm. The alarm itself does not wait. Two ideas made it worse and are not
-in the code: comparing the model with everything that a side showed in the last seconds, and with the average of them.
+74 of them. The second rule waited for clearer votes and never trusted the model to better than 0.03 bar: 16 of 748.
+
+**A witness who fits nobody has no vote.** On the test days, the second rule still blamed the camera first in 26 of 84 runs
+with a real attack behind the lie. Such an attack moves the plant in ways that the model never saw. Its value then hangs
+between screen and needle, and the rule counted that as a vote for the nearer one. Now the model votes only while one side
+is within one doubt of its value. On the normal recording this leaves 6 wrong names of 748, and the right one comes 10 to
+13 seconds after the alarm. On the test days the camera is blamed first in 15 of 84 runs instead of 26. The price: 31 runs
+end without a name, and the screen is named in 39 instead of 56. We take that, because a wrong name sends people to the
+wrong place, and "not clear" sends them to the gauge. The alarm itself never waits for the name.
+
+Three ideas made it worse on the normal recording and are not in the code: comparing the model with everything that a side
+showed in the last seconds, comparing it with their average, and a vote against a side that is very far away.
 
 **A trap we found.** In the HAI recording two other values follow the pressure: a copy inside the controller (`DM-PIT01`) and
 the pressure of the simulated turbine (`P4_ST_PT01`). During an attack both tell the same lie. A copy is not a second

@@ -78,8 +78,8 @@ sentences.
    late. What is left is divided by the uncertainty of the reading and of the gauge.
 2. *Patience.* A CUSUM adds up differences beyond one standard deviation and forgets calm ones. One bad second
    cannot raise an alarm; a small lie that stays will.
-3. *Naming.* Only after an alarm does the plant transformer vote on who is wrong. It never raises an alarm by
-   itself, because its guess is rougher than a needle.
+3. *Naming.* Only after an alarm does the plant transformer vote on who is wrong, and only while its value fits one
+   side. It never raises an alarm by itself, because its guess is rougher than a needle.
 4. *Memory.* An alarm that has named one side keeps the name, and closes after 20 calm seconds in a row.
 
 | Verdict | Meaning |

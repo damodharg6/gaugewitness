@@ -21,7 +21,7 @@ function Chapter({ id, title, children }: { id: ChapterId; title?: string; child
 }
 
 const HELPS = [
-  ["Plant operators", "see at once that a number cannot be true, and which side to trust, before the pressure becomes dangerous."],
+  ["Plant operators", "see at once that a number cannot be true, and often also which side to trust, before the pressure becomes dangerous."],
   ["Security teams", "get proof from outside the hacked network, and a log that shows if somebody changed it afterwards."],
   ["Water works and small factories", "often have old controllers that nobody can patch. A camera can be added without touching them."],
 ] as const;
@@ -38,6 +38,7 @@ const LIMITS = [
   ["It protects only what has a gauge.", "A value without a needle on site has no second witness."],
   ["Glare, dirt and a bad angle cost accuracy.", "When the network is not sure, it says “not readable” instead of guessing. After half a minute without a reading, the plant gets a warning."],
   ["A camera seen from the side reads slightly wrong.", "The needle sits a little above the dial. One comparison after mounting removes most of this error."],
+  ["It cannot always name the liar.", "The alarm itself is sure. During a real attack the other sensors are sometimes confused, and then somebody has to look at the gauge."],
   ["It does not stop an attack.", "It tells people the truth early. What they do next is their decision."],
 ] as const;
 

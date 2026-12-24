@@ -1,6 +1,7 @@
 import measured from "./measured.json";
 
 const { attacks, reader } = measured;
+const { calm, hidden } = attacks.names;
 const share = (value: number, digits = 1) => `${(value * 100).toFixed(digits)} %`;
 
 /** A ruler as long as the slowest alarm. Every stroke is one attack seen by one camera. */
@@ -48,9 +49,15 @@ export function Results() {
       </p>
       <Delays />
       <p>
-        Without the camera, the same plant model found only {attacks.without_camera} of the {attacks.different} lies. With it, the alarm also
-        said who was lying: {attacks.screen_named} times rightly the screen, {attacks.camera_named} times wrongly the camera, and otherwise that
-        it could not tell.
+        Without the camera, the same plant model found {attacks.without_camera} of the {attacks.different} lies. But as an alarm of its own it
+        also raises {attacks.false_without_camera} false ones a day, and nobody listens to such an alarm for long.
+      </p>
+      <h3 className="pt-4 text-2xl">Naming the liar</h3>
+      <p>
+        This is harder than the alarm. While the plant ran normally, the system named the screen in{" "}
+        <strong>{calm.screen} of {calm.runs}</strong> cases. When a real attack was hidden behind the lie, the other sensors were often confused
+        too. Then it named the screen <strong>{hidden.screen} of {hidden.runs}</strong> times, said “not clear, go and look” {hidden.open} times,
+        and wrongly blamed the camera {hidden.camera} times. The control room plays an attack in which it can tell.
       </p>
       <h3 className="pt-4 text-2xl">Reading real gauges</h3>
       <p>

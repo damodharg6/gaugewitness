@@ -63,6 +63,13 @@ def test_every_kind_of_bad_text_is_refused(what: str, steps: list[Step], reason:
     assert any(reason in p for p in problems(FACTS, what, steps, SOURCES))
 
 
+def test_a_phone_number_is_checked_as_a_whole() -> None:
+    call = Advice("CISA", "Report", "", "Contact the operations center at 1-844-729-2472 to report the incident.")
+    good, short = (Step(f"Contact the operations center at {n} now.", 3) for n in ("1-844-729-2472", "-844-729-2472"))
+    assert problems(FACTS, WHAT, [*STEPS, good], [*SOURCES, call]) == []
+    assert problems(FACTS, WHAT, [*STEPS, short], [*SOURCES, call]) == ["the number 844-729-2472 is not in source 3"]
+
+
 def test_the_plain_report_needs_no_language_model() -> None:
     report = plain_report(FACTS, SOURCES)
     assert "1.14 bar" in report.what

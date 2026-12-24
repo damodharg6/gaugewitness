@@ -1,4 +1,8 @@
 {
+ "taught_with": {
+  "drawn": 56000,
+  "photos": 417
+ },
  "always_zero": {
   "real": {
    "pictures": 143,
@@ -25,6 +29,24 @@
    "within_1": 0.021,
    "within_2": 0.028,
    "within_5": 0.0629
+  }
+ },
+ "marked_by_a_person": {
+  "real": {
+   "pictures": 143,
+   "median": 0.0092,
+   "p90": 0.0745,
+   "within_1": 0.5105,
+   "within_2": 0.6713,
+   "within_5": 0.8531
+  },
+  "real_moved": {
+   "pictures": 67,
+   "median": 0.0125,
+   "p90": 0.0855,
+   "within_1": 0.4179,
+   "within_2": 0.5821,
+   "within_5": 0.806
   }
  },
  "models": {
@@ -56,6 +78,22 @@
     "within_1": 0.1493,
     "within_2": 0.2239,
     "within_5": 0.4328
+   },
+   "real_marked_scale": {
+    "pictures": 143,
+    "median": 0.0126,
+    "p90": 0.5958,
+    "within_1": 0.4266,
+    "within_2": 0.5664,
+    "within_5": 0.7483
+   },
+   "real_marked_scale_moved": {
+    "pictures": 67,
+    "median": 0.0312,
+    "p90": 0.5928,
+    "within_1": 0.3134,
+    "within_2": 0.4328,
+    "within_5": 0.6866
    },
    "real_guess": {
     "pictures": 143,
