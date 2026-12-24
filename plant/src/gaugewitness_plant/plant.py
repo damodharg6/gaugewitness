@@ -85,7 +85,10 @@ class Plant:
             self._place = self._story.push_start - 1
 
     def heal(self) -> None:
+        """Ends every trick. A real attack that it was hiding ends too, so the next trick starts from calm minutes."""
         self._attack = self._copy_attack = self._fault = None
+        if self._place >= self._story.calm_end:
+            self._place = 0
 
     @property
     def state(self) -> dict[str, str | None]:

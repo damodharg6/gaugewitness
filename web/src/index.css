@@ -82,7 +82,7 @@
     @apply grid grid-cols-3 gap-0.5 border-4 border-bottle bg-bottle text-center text-xs sm:text-sm;
   }
   .tiles > li {
-    @apply grid min-h-11 place-items-center bg-foam-deep px-1 leading-tight text-moss lg:min-h-13;
+    @apply grid min-h-11 place-items-center bg-foam-deep px-1 leading-tight text-[#2c4d3e] lg:min-h-13;
   }
   .tiles > .tile-calm {
     @apply bg-enamel font-bold text-bottle;

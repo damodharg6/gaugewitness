@@ -59,7 +59,7 @@ export function Results() {
         {share(reader.person)}.
       </p>
       {others.length > 0 && (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" role="region" aria-label="Comparison of four networks" tabIndex={0}>
           <table className="w-full text-base">
             <caption className="pb-2 text-left text-moss">Median error of four networks, in % of the scale. All had the same lessons.</caption>
             <thead>

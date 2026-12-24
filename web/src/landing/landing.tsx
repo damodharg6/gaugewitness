@@ -42,13 +42,13 @@ const LIMITS = [
 ] as const;
 
 export function Landing() {
-  const story = useRef<HTMLElement>(null);
+  const story = useRef<HTMLDivElement>(null);
   const needle = useNeedle(story);
   return (
     <>
-      <div className="witness">
+      <main className="witness">
         <Instrument {...needle} />
-        <main ref={story} className="story">
+        <div ref={story} className="story">
           <Chapter id="start">
             <p className="text-lg font-bold">GaugeWitness</p>
             <h1 className="mt-6 text-4xl sm:text-5xl xl:text-6xl">Hackers can fake the screen. They can’t fake the needle.</h1>
@@ -136,8 +136,8 @@ export function Landing() {
               reviewed or published. All numbers on this page come from scripts in the <a href={REPO}>code</a>, and you can run them again.
             </p>
           </Chapter>
-        </main>
-      </div>
+        </div>
+      </main>
       <footer className="bg-bottle px-5 py-10 text-sm text-glow sm:px-10 [&_a]:text-white">
         <p className="text-base text-white">GaugeWitness by Giddaluru Damodhar</p>
         <p className="mt-3 max-w-4xl">

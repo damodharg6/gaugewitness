@@ -62,6 +62,17 @@ def test_an_old_film_hides_a_climb_that_the_screen_shows(plant: Plant) -> None:
     assert plant.state == {"screen": None, "camera": "old_film"}
 
 
+def test_the_plant_is_calm_again_after_a_trick(plant: Plant) -> None:
+    plant.attack(Lie.FREEZE, 0)
+    for _ in range(150):
+        plant.tick()
+    plant.heal()
+    for _ in range(100):
+        now = plant.tick()
+        assert now.true < 1.12
+        assert now.screen[WATCHED] == pytest.approx(now.true)
+
+
 def test_the_attack_ends_with_the_story(plant: Plant) -> None:
     plant.attack(Lie.REPLAY, 0)
     for _ in range(220):
