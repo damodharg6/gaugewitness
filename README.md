@@ -2,6 +2,8 @@
 
 **Hackers can fake the screen. They can't fake the needle.**
 
+Developed by [Giddaluru Damodhar](https://github.com/damodharg6) · [MIT License](LICENSE)
+
 A cheap camera watches the real gauge in a plant. GaugeWitness reads the needle, compares it with the number on the
 control screen, and asks the other sensors who is right. If the screen lies, people know within seconds.
 
@@ -174,11 +176,11 @@ More: [system design](docs/system-design.md), [threat model](docs/threat-model.m
 - Somebody who stands at the gauge can put a false one in front of the camera.
 - It warns people. It does not stop the attack.
 
-## Data and licence
+## License and data
 
-The code has the MIT licence. Sensor recordings: HAI 23.05, CC BY 4.0. All other sources and their terms are in
+The code has the [MIT License](LICENSE). Sensor recordings: HAI 23.05, CC BY 4.0. All other sources and their terms are in
 [docs/data-and-licences.md](docs/data-and-licences.md).
 
 © 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.
 
-Made by [Giddaluru Damodhar](https://github.com/damodharg6), final-year B.Tech student in Computer Science.
+Developed by [Giddaluru Damodhar](https://github.com/damodharg6), final-year B.Tech student in Computer Science.
