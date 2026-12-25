@@ -1,11 +1,16 @@
-"""Trains one gauge reader. Every model gets the same pictures, the same steps and the same settings."""
+"""Trains one gauge reader. Every model gets the same pictures, the same steps and the same settings.
+
+It saves its complete state now and then. After a stop, the same command continues from there.
+"""
 
 import argparse
 import copy
 import json
 import math
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -55,8 +60,10 @@ class Batches:
         # Photos with a full label are few but teach the most, so they come up more often
         weight = np.array([3.0 if np.isfinite(p.fraction) else 1.0 for p in self.photos])
         self.weight = weight / weight.sum()
+        self.before = self.rng.bit_generator.state  # the dice before the last batch, to draw it again after a stop
 
     def next(self) -> tuple[Tensor, Tensor, Tensor]:
+        self.before = self.rng.bit_generator.state
         pictures, points, fraction = self.drawn.take(self.rng.integers(len(self.drawn), size=BATCH - self.real))
         if self.real:
             chosen = self.rng.choice(len(self.photos), self.real, p=self.weight)
@@ -87,6 +94,24 @@ def _vary(picture: Tensor) -> Tensor:
     return (out + torch.randn_like(out) * 0.02 * torch.rand(n, 1, 1, 1, device=device)).clamp(0, 1)
 
 
+def _save(state: dict[str, Any], file: Path) -> None:
+    """Writes beside the old file first, so that a stop in the middle never leaves half a file."""
+    part = file.with_suffix(".part")
+    with part.open("wb") as f:
+        torch.save(state, f)
+        f.flush()
+        os.fsync(f.fileno())
+    part.replace(file)
+
+
+def _dice(device: torch.device) -> Tensor:
+    return torch.mps.get_rng_state() if device.type == "mps" else torch.get_rng_state()
+
+
+def _set_dice(device: torch.device, state: Tensor) -> None:
+    (torch.mps.set_rng_state if device.type == "mps" else torch.set_rng_state)(state)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("backbone", choices=BACKBONES)
@@ -94,6 +119,7 @@ def main() -> None:
     parser.add_argument("--real", type=int, default=REAL, help="real photos in each batch of 64; 0 = drawings only")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--name", default="")
+    parser.add_argument("--save-every", type=int, default=250, help="steps between two saved states")
     args = parser.parse_args()
     torch.manual_seed(args.seed)
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
@@ -115,9 +141,22 @@ def main() -> None:
     log: list[dict[str, Any]] = []
     started = time.time()
     sums: dict[str, float] = {}
+    first, saved = 0, folder / "state.ckpt"
+    settings = [args.backbone, args.steps, args.real, args.seed]
+    if saved.exists():
+        state = torch.load(saved, map_location="cpu", weights_only=False)
+        if state["settings"] != settings:
+            raise SystemExit(f"{saved} belongs to another training: {state['settings']}")
+        for part, key in ((model, "model"), (smooth, "smooth"), (adam, "adam"), (plan, "plan")):
+            part.load_state_dict(state[key])
+        batches.rng.bit_generator.state = state["batches"]
+        _set_dice(device, state["dice"])
+        first, log, sums = state["step"], state["log"], state["sums"]
+        started -= state["seconds"]
+        print(json.dumps({"continues_after_step": first}), flush=True)
     with ThreadPoolExecutor(1) as helper:  # makes the next batch while the chip works on this one
         waiting = helper.submit(batches.next)
-        for step in range(args.steps):
+        for step in range(first, args.steps):
             pictures, points, fraction = waiting.result()
             waiting = helper.submit(batches.next)
             seen = _vary(pictures.to(device).permute(0, 3, 1, 2).float() / 255)
@@ -145,6 +184,22 @@ def main() -> None:
                     torch.save({"backbone": args.backbone, "model": smooth.state_dict()}, folder / "model.ckpt")
                 log.append(line)
                 print(json.dumps(line), flush=True)
+            if (step + 1) % args.save_every == 0 and step + 1 < args.steps:
+                waiting.result()  # the next batch is drawn, so `before` holds the dice from which to draw it again
+                state = {
+                    "settings": settings,
+                    "step": step + 1,
+                    "seconds": time.time() - started,
+                    "model": model.state_dict(),
+                    "smooth": smooth.state_dict(),
+                    "adam": adam.state_dict(),
+                    "plan": plan.state_dict(),
+                    "batches": batches.before,
+                    "dice": _dice(device),
+                    "log": log,
+                    "sums": sums,
+                }
+                _save(state, saved)
     facts = {
         "backbone": BACKBONES[args.backbone].name,
         "parameters": sum(p.numel() for p in model.parameters()),
@@ -156,6 +211,7 @@ def main() -> None:
         "log": log,
     }
     (folder / "training.json").write_text(json.dumps(facts, indent=1))
+    saved.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
